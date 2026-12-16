@@ -1,0 +1,1388 @@
+<title>TutorConnect</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* Layout concept: an exercise-book app. Graph-paper hero, one yellow highlighter used for the single most important thing on each screen, ruled rows for data. */
+:root{
+  --font-display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --font-body:'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:'DM Mono',ui-monospace,'SF Mono',Menlo,monospace;
+  --bg:#F3F6FC; --surface:#FFFFFF; --surface-2:#E9EEF9; --ink:#0F1B3F; --muted:#56637E; --line:#D7DFEF;
+  --primary:#1F37B5; --primary-ink:#FFFFFF; --primary-soft:#E3E8FB;
+  --accent:#FFC72C; --accent-ink:#2A2000; --accent-soft:#FFF0BF;
+  --ok:#0F7A4A; --ok-soft:#DCF3E6; --warn:#8F5600; --warn-soft:#FFEECF; --bad:#B3261E; --bad-soft:#FBE2E0;
+  --grid:rgba(31,55,181,.07);
+  --c1:#2F4BD8; --c2:#F0A81A; --c3:#10908E; --c4:#8B5CF6; --c5:#D9534F; --c6:#6B7A99;
+  --avs:60% 88%; --avc:55% 26%;
+  --shadow:0 1px 2px rgba(15,27,63,.06),0 10px 28px rgba(15,27,63,.07);
+  --radius:12px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0A1128; --surface:#111A38; --surface-2:#18234B; --ink:#E8EDFB; --muted:#9DAAC9; --line:#26335C;
+  --primary:#8AA2FF; --primary-ink:#0A1128; --primary-soft:#1B295D;
+  --accent:#FFC72C; --accent-ink:#2A2000; --accent-soft:#3A3010;
+  --ok:#4FD08F; --ok-soft:#12382A; --warn:#F0B04A; --warn-soft:#3A2C10; --bad:#FF8A80; --bad-soft:#3E1B1A;
+  --grid:rgba(138,162,255,.08);
+  --c1:#7C95FF; --c2:#FFC72C; --c3:#3CC6C3; --c4:#B197FC; --c5:#FF8A80; --c6:#98A6C6;
+  --avs:40% 24%; --avc:75% 86%;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0A1128; --surface:#111A38; --surface-2:#18234B; --ink:#E8EDFB; --muted:#9DAAC9; --line:#26335C;
+  --primary:#8AA2FF; --primary-ink:#0A1128; --primary-soft:#1B295D;
+  --accent:#FFC72C; --accent-ink:#2A2000; --accent-soft:#3A3010;
+  --ok:#4FD08F; --ok-soft:#12382A; --warn:#F0B04A; --warn-soft:#3A2C10; --bad:#FF8A80; --bad-soft:#3E1B1A;
+  --grid:rgba(138,162,255,.08);
+  --c1:#7C95FF; --c2:#FFC72C; --c3:#3CC6C3; --c4:#B197FC; --c5:#FF8A80; --c6:#98A6C6;
+  --avs:40% 24%; --avc:75% 86%;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35);
+  color-scheme:dark}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--font-display);line-height:1.12;margin:0;text-wrap:balance;letter-spacing:-.015em}
+h1{font-size:clamp(2.1rem,5.2vw,3.5rem);font-weight:800}
+h2{font-size:clamp(1.5rem,3vw,2.1rem);font-weight:700}
+h3{font-size:1.1rem;font-weight:700}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--ink)}
+a{color:var(--primary)}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px;border-radius:6px}
+main:focus{outline:none}
+.wrap{width:100%;max-width:1180px;margin-inline:auto;padding-inline:16px}
+.ic{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em}
+.ic.fill{fill:currentColor}
+.num{font-variant-numeric:tabular-nums}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.eyebrow{font-family:var(--font-mono);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;padding-block:10px}
+.brand{display:flex;align-items:center;gap:9px;background:none;border:0;padding:0;font-family:var(--font-display);font-weight:800;font-size:1.2rem;letter-spacing:-.02em}
+.brand svg{width:30px;height:30px}
+.nav{display:flex;gap:2px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav-link{background:none;border:0;padding:8px 12px;border-radius:8px;white-space:nowrap;color:var(--muted);font-weight:500}
+.nav-link:hover{color:var(--ink);background:var(--surface-2)}
+.nav-link.on{color:var(--ink);font-weight:700;box-shadow:inset 0 -3px 0 var(--accent);border-radius:0}
+.roles{display:flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--bg)}
+.roles::before{content:"View as";font-size:.7rem;color:var(--muted);padding:0 8px 0 10px;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.08em}
+.role{border:0;background:none;padding:5px 12px;border-radius:999px;font-size:.84rem;font-weight:600;color:var(--muted)}
+.role.on{background:var(--primary);color:var(--primary-ink)}
+@media (max-width:760px){.nav{order:3;flex-basis:100%}.roles::before{display:none}.roles{margin-left:auto}}
+.strip{background:var(--accent-soft);color:var(--ink);font-size:.82rem;border-bottom:1px solid var(--line)}
+.strip .wrap{padding-block:6px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid transparent;border-radius:10px;padding:9px 16px;font-weight:600;text-decoration:none;line-height:1.2;transition:transform .08s,background .15s}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--primary);color:var(--primary-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.accent{background:var(--accent);color:var(--accent-ink)}
+.btn.accent:hover{filter:brightness(.96)}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--primary);color:var(--primary)}
+.btn.danger{background:transparent;border-color:var(--bad);color:var(--bad)}
+.btn.sm{padding:6px 12px;font-size:.86rem;border-radius:8px}
+.btn.lg{padding:13px 22px;font-size:1rem}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.btn-row>.btn{flex:1 1 auto}
+.link{background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit;font-weight:inherit;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px}
+.link:hover{text-decoration-color:currentColor}
+.icon-btn{display:inline-grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);background:var(--surface);border-radius:50%;color:var(--muted)}
+.icon-btn:hover{color:var(--ink);border-color:var(--muted)}
+.icon-btn .ic.on{fill:var(--bad);color:var(--bad)}
+
+/* hero */
+.hero{background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;border-bottom:1px solid var(--line)}
+.hero-in{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr);gap:32px 48px;align-items:center;padding-block:56px}
+@media (max-width:900px){.hero-in{grid-template-columns:minmax(0,1fr);padding-block:32px}}
+.hero h1 mark{background:linear-gradient(transparent 58%,var(--accent) 58%,var(--accent) 92%,transparent 92%);color:inherit;padding:0 .08em}
+.lead{font-size:1.1rem;color:var(--muted);max-width:52ch;margin-top:16px}
+.hsearch{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:26px;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.fld{display:flex;flex-direction:column;gap:4px;flex:1 1 150px;min-width:0}
+.fld>span,.lbl{font-size:.78rem;font-weight:600;color:var(--muted);letter-spacing:.02em}
+.in,.fld select,.fld input,.fld textarea,.filters select{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:9px;background:var(--surface);min-width:0}
+.in:focus,.fld select:focus,.fld input:focus,.fld textarea:focus,.filters select:focus{border-color:var(--primary);outline:none;box-shadow:0 0 0 3px var(--primary-soft)}
+.fld textarea{min-height:84px;resize:vertical}
+.trust{list-style:none;display:flex;flex-wrap:wrap;gap:8px 20px;padding:0;margin:22px 0 0;color:var(--muted);font-size:.9rem}
+.trust li{display:flex;gap:6px;align-items:center}
+.trust .ic{color:var(--ok)}
+.hero-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.hero-card .row{display:flex;gap:12px;align-items:center}
+.hero-card h3{font-size:1.2rem}
+.checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.checks li{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px dashed var(--line);font-size:.92rem}
+.checks .ok{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ok-soft);color:var(--ok);flex:none}
+.checks small{margin-left:auto;color:var(--muted);font-family:var(--font-mono);font-size:.72rem}
+
+/* sections */
+.section{padding-block:56px}
+.section.alt{background:var(--surface);border-block:1px solid var(--line)}
+.sec-head{display:flex;flex-direction:column;gap:8px;margin-bottom:26px;max-width:62ch}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0;border-block:1px solid var(--line);background:var(--surface)}
+.stat{padding:22px 20px;border-right:1px solid var(--line);min-width:0}
+.stat:last-child{border-right:0}
+.stat b{display:block;font-family:var(--font-display);font-size:1.9rem;font-weight:800;letter-spacing:-.02em}
+.stat span{color:var(--muted);font-size:.9rem}
+@media (max-width:640px){.stat{border-right:0;border-bottom:1px solid var(--line)}.stat:last-child{border-bottom:0}}
+.steps{list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;padding:0;margin:0}
+.steps li{counter-increment:s;position:relative;padding-top:48px;min-width:0}
+.steps li::before{content:counter(s);position:absolute;top:0;left:0;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:var(--primary);color:var(--primary-ink);font-family:var(--font-mono);font-weight:500}
+.steps li:not(:last-child)::after{content:"";position:absolute;top:18px;left:46px;right:-8px;border-top:2px dashed var(--line)}
+@media (max-width:640px){.steps li:not(:last-child)::after{display:none}}
+.steps h3{margin-bottom:4px}
+.steps p{color:var(--muted);font-size:.93rem}
+.usp{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:0 40px}
+.usp-row{display:flex;gap:14px;padding:18px 0;border-top:1px solid var(--line);min-width:0}
+.usp-ic{display:grid;place-items:center;width:42px;height:42px;border-radius:10px;background:var(--primary-soft);color:var(--primary);flex:none}
+.usp-ic .ic{width:22px;height:22px}
+.usp-row p{color:var(--muted);font-size:.93rem}
+.cta-band{background:var(--primary);color:var(--primary-ink);border-radius:18px;padding:32px;display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.cta-band p{opacity:.85;max-width:52ch;margin-top:6px}
+.cta-band h2{color:inherit}
+
+/* generic page */
+.page{padding-block:32px 56px}
+.page-head{margin-bottom:22px}
+.page-head .sub{color:var(--muted);margin-top:6px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+.pad{padding:20px}
+.back{display:inline-flex;gap:6px;align-items:center;background:none;border:0;padding:0;margin-bottom:14px;color:var(--muted);font-weight:600}
+.back .ic{transform:rotate(180deg)}
+.back:hover{color:var(--ink)}
+
+/* find */
+.find{display:grid;grid-template-columns:272px minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:900px){.find{grid-template-columns:minmax(0,1fr)}}
+.filters{padding:18px;display:flex;flex-direction:column;gap:16px;position:sticky;top:calc(88px + env(safe-area-inset-top,0px))}
+@media (max-width:900px){.filters{position:static}}
+.filters h2{font-size:1.1rem}
+.rng{display:flex;flex-direction:column;gap:6px}
+.rng-top{display:flex;justify-content:space-between;align-items:baseline}
+.rng output{font-family:var(--font-mono);font-size:.85rem}
+input[type=range]{width:100%;accent-color:var(--primary)}
+.find-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:7px 14px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--primary);color:var(--primary-ink)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.tcard{position:relative;display:flex;flex-direction:column;gap:12px;padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);min-width:0}
+.tcard:hover{border-color:var(--primary);box-shadow:var(--shadow)}
+.tcard-top{display:flex;gap:12px;align-items:flex-start}
+.tcard-id{flex:1;min-width:0}
+.tcard-id h3{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:1.05rem}
+.meta{display:flex;gap:4px;align-items:center;color:var(--muted);font-size:.86rem;margin-top:2px}
+.tag{color:var(--muted);font-size:.9rem}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:var(--surface-2);font-size:.8rem;font-weight:500}
+.chip.on{background:var(--primary);color:var(--primary-ink)}
+.vbadge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px 2px 6px;border-radius:999px;background:var(--ok-soft);color:var(--ok);font-family:var(--font-body);font-size:.72rem;font-weight:700;letter-spacing:.01em}
+.vbadge .ic{width:14px;height:14px}
+.feat{position:absolute;top:-1px;right:48px;background:var(--accent);color:var(--accent-ink);font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:0 0 7px 7px}
+.tcard-foot{display:flex;justify-content:space-between;align-items:baseline;margin-top:auto;padding-top:10px;border-top:1px dashed var(--line)}
+.rate b{font-family:var(--font-display);font-size:1.3rem}
+.rate span{color:var(--muted);font-size:.85rem}
+.rating{display:flex;gap:4px;align-items:center}
+.rating .ic{color:#E7A800}
+.rating span{color:var(--muted);font-size:.85rem}
+.av{width:var(--sz,48px);height:var(--sz,48px);flex:none;display:grid;place-items:center;border-radius:50%;background:hsl(var(--h) var(--avs));color:hsl(var(--h) var(--avc));font-family:var(--font-display);font-weight:800;font-size:calc(var(--sz,48px)*.36)}
+.empty{padding:40px 20px;text-align:center;color:var(--muted);border:1.5px dashed var(--line);border-radius:var(--radius);background:var(--surface)}
+.empty b{display:block;color:var(--ink);font-family:var(--font-display);font-size:1.15rem;margin-bottom:4px}
+
+/* map */
+.mapbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.mapbox svg{display:block;width:100%;height:auto}
+.map-bg{fill:var(--surface-2)}
+.map-water{fill:var(--primary-soft)}
+.map-road{stroke:var(--line);stroke-width:5;fill:none;stroke-linecap:round}
+.map-lbl{fill:var(--muted);font:500 11px var(--font-mono);letter-spacing:.04em}
+.pin{cursor:pointer}
+.pin circle{fill:var(--primary);stroke:var(--surface);stroke-width:2.5}
+.pin text{fill:var(--primary-ink);font:700 8px var(--font-body);pointer-events:none}
+.pin.sel circle{fill:var(--accent);stroke:var(--ink)}
+.pin.sel text{fill:var(--accent-ink)}
+.pin:focus-visible{outline:none}
+.pin:focus-visible circle{stroke:var(--ink);stroke-width:3}
+.home-pin circle{fill:var(--ok);stroke:var(--surface);stroke-width:3}
+.map-note{padding:10px 14px;color:var(--muted);font-size:.8rem;border-top:1px solid var(--line)}
+.map-sel{margin-top:14px}
+
+/* profile */
+.prof{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
+@media (max-width:900px){.prof{grid-template-columns:minmax(0,1fr)}}
+.prof-head{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:22px}
+.prof-head h1{font-size:clamp(1.7rem,4vw,2.4rem);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.prof-head .grow{flex:1;min-width:220px}
+.blk{padding-block:20px;border-top:1px solid var(--line)}
+.blk h2{font-size:1.25rem;margin-bottom:10px}
+.dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 20px;margin:0}
+.dl dt{color:var(--muted)}
+.dl dd{margin:0}
+.video-ph{position:relative;aspect-ratio:16/9;max-width:100%;border-radius:12px;background:linear-gradient(135deg,var(--primary),#0F1B3F);display:grid;place-items:center;color:#fff;overflow:hidden;border:0;width:100%}
+.video-ph .play{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:var(--accent);color:var(--accent-ink)}
+.video-ph .play .ic{width:28px;height:28px;fill:currentColor;stroke:none;margin-left:3px}
+.video-ph small{position:absolute;left:14px;bottom:10px;opacity:.85;font-family:var(--font-mono)}
+.week{display:flex;flex-direction:column}
+.day{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px dashed var(--line);align-items:center}
+.day:first-child{border-top:0}
+.day b{font-weight:600}
+.slots{display:flex;gap:6px;flex-wrap:wrap}
+.slot{border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 10px;font-family:var(--font-mono);font-size:.82rem}
+.slot:hover{border-color:var(--primary);color:var(--primary)}
+.slot.on{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+.slots .none{color:var(--muted);font-size:.86rem}
+.rev{padding:12px 0;border-top:1px dashed var(--line)}
+.rev:first-of-type{border-top:0}
+.rev header{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:.85rem;margin-bottom:2px}
+.rev .stars{color:#E7A800;white-space:nowrap}
+.price-card{position:sticky;top:calc(88px + env(safe-area-inset-top,0px));padding:20px;display:flex;flex-direction:column;gap:14px}
+.price-card .big{font-family:var(--font-display);font-size:2rem;font-weight:800}
+.price-card ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:.9rem}
+.price-card li{display:flex;gap:8px;align-items:flex-start}
+.price-card li .ic{color:var(--ok);margin-top:3px}
+.mobile-cta{display:none}
+@media (max-width:900px){
+  .price-card{position:static}
+  .mobile-cta{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:25;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line)}
+  .mobile-cta .btn{flex:1}
+  body.has-cta{padding-bottom:76px}
+}
+
+/* dashboards */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:22px}
+.tile{padding:16px;min-width:0}
+.tile span{display:block;color:var(--muted);font-size:.82rem}
+.tile b{display:block;font-family:var(--font-display);font-size:1.6rem;margin-top:2px}
+.tile.hl{background:var(--accent-soft);border-color:var(--accent)}
+.dash{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+@media (max-width:980px){.dash{grid-template-columns:minmax(0,1fr)}}
+.stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+.h-sec{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:8px 0 2px}
+.h-sec h2{font-size:1.25rem}
+.sess{display:flex;gap:14px;padding:14px;align-items:flex-start;flex-wrap:wrap}
+.sess-main{flex:1 1 240px;min-width:0}
+.sess-main h3{font-size:1rem;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sess-meta{display:flex;flex-wrap:wrap;gap:2px 14px;color:var(--muted);font-size:.86rem;margin-top:4px}
+.sess-meta span{display:inline-flex;gap:4px;align-items:center}
+.sess-act{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.st{display:inline-flex;padding:2px 9px;border-radius:999px;font-size:.72rem;font-weight:700;letter-spacing:.02em}
+.st.requested{background:var(--warn-soft);color:var(--warn)}
+.st.confirmed{background:var(--primary-soft);color:var(--primary)}
+.st.completed{background:var(--ok-soft);color:var(--ok)}
+.st.cancelled,.st.declined,.st.rejected,.st.suspended{background:var(--bad-soft);color:var(--bad)}
+.st.pending{background:var(--warn-soft);color:var(--warn)}
+.st.verified{background:var(--ok-soft);color:var(--ok)}
+.note{padding:12px 14px;border-radius:10px;background:var(--surface-2);font-size:.88rem;color:var(--muted)}
+.note.warn{background:var(--warn-soft);color:var(--warn)}
+.note.ok{background:var(--ok-soft);color:var(--ok)}
+.note.bad{background:var(--bad-soft);color:var(--bad)}
+.code{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;border:1.5px dashed var(--primary);border-radius:10px;background:var(--primary-soft);color:var(--primary);font-family:var(--font-mono);font-weight:500}
+.mini{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px dashed var(--line)}
+.mini:first-of-type{border-top:0}
+.mini .grow{flex:1;min-width:0}
+.pend{padding:16px;display:flex;flex-direction:column;gap:12px}
+.pend-top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.92rem}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-family:var(--font-mono);font-weight:500;background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right}
+tr.us td{background:var(--accent-soft);font-weight:600}
+
+/* modal + toast */
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(8,14,36,.55);display:grid;place-items:center;padding:16px;overflow-y:auto}
+.modal{width:100%;max-width:560px;max-height:calc(100% - 8px);display:flex;flex-direction:column;background:var(--surface);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.35);border:1px solid var(--line)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.modal-head h2{font-size:1.2rem}
+.modal-body{padding:18px;overflow-y:auto;display:flex;flex-direction:column;gap:16px}
+.mfoot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding-top:4px}
+.stepper{display:flex;gap:6px}
+.stepper span{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.stepper span.on{background:var(--primary)}
+.stepper-l{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-top:-8px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface)}
+.opt:hover{border-color:var(--primary)}
+.opt.on{border-color:var(--primary);background:var(--primary-soft);box-shadow:0 0 0 1px var(--primary)}
+.opt b{display:block}
+.opt small{color:var(--muted)}
+.amt{font-family:var(--font-display);font-weight:700;font-size:1.1rem;white-space:nowrap}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:.92rem}
+.check input{margin-top:4px;width:17px;height:17px;accent-color:var(--primary);flex:none}
+.err{color:var(--bad);font-size:.88rem;font-weight:600}
+.okmsg{color:var(--ok);font-size:.88rem;font-weight:600}
+.sumtbl{width:100%;min-width:0;font-size:.92rem}
+.sumtbl td{padding:6px 0;border:0}
+.sumtbl td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.sumtbl tr.tot td{border-top:1.5px solid var(--ink);padding-top:10px;font-weight:700;font-size:1.05rem}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.pay-tabs{display:flex;gap:6px}
+.pay-tabs button{flex:1;padding:8px;border:1.5px solid var(--line);background:var(--surface);border-radius:9px;font-weight:600}
+.pay-tabs button.on{border-color:var(--primary);background:var(--primary-soft);color:var(--primary)}
+.star-pick{display:flex;gap:6px}
+.star-pick button{background:none;border:0;padding:2px;color:var(--line)}
+.star-pick button.on{color:#E7A800}
+.star-pick .ic{width:34px;height:34px;fill:currentColor}
+.bigok{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--ok-soft);color:var(--ok)}
+.bigok .ic{width:30px;height:30px}
+.bid{display:inline-block;padding:6px 12px;border-radius:8px;background:var(--accent-soft);border:1.5px dashed var(--accent);font-family:var(--font-mono);font-weight:500;font-size:1.05rem}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:80;display:flex;flex-direction:column;gap:8px;align-items:center;width:calc(100% - 32px);max-width:420px;pointer-events:none}
+.toast{pointer-events:auto;width:100%;padding:11px 16px;border-radius:10px;background:var(--ink);color:var(--bg);box-shadow:var(--shadow);font-weight:500;font-size:.92rem;animation:tin .2s ease-out}
+.toast.bad{background:var(--bad);color:#fff}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* wizard */
+.wiz{max-width:720px}
+.wiz-steps{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.wiz-steps span{flex:1 1 120px;padding:8px 10px;border-bottom:3px solid var(--line);font-size:.84rem;color:var(--muted);font-weight:600}
+.wiz-steps span.on{border-color:var(--accent);color:var(--ink)}
+.wiz-steps span.done{border-color:var(--ok);color:var(--ok)}
+.wpanel{display:flex;flex-direction:column;gap:16px}
+.checks-grid{display:flex;flex-wrap:wrap;gap:8px}
+.cbx{display:inline-flex;gap:6px;align-items:center;padding:6px 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--surface);cursor:pointer;font-size:.9rem}
+.cbx:has(input:checked){border-color:var(--primary);background:var(--primary-soft);color:var(--primary);font-weight:600}
+.cbx input{accent-color:var(--primary)}
+.filebox{padding:14px;border:1.5px dashed var(--line);border-radius:10px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}
+.filebox .fn{font-family:var(--font-mono);font-size:.82rem;color:var(--ok)}
+.timeline{list-style:none;margin:0;padding:0}
+.timeline li{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px dashed var(--line)}
+.timeline li:first-child{border-top:0}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--warn);flex:none;box-shadow:0 0 0 4px var(--warn-soft)}
+
+/* business plan */
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;align-items:start}
+.rev-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.rev-cards .card{padding:16px}
+.rev-cards .pct{font-family:var(--font-display);font-size:1.5rem;font-weight:800;color:var(--primary)}
+.chart{display:block;width:100%;height:auto;max-width:560px}
+.chart text{fill:var(--muted);font:500 11px var(--font-mono)}
+.chart .val{fill:var(--ink);font-weight:500}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .ax{stroke:var(--muted);stroke-width:1.2}
+.chart .bar{fill:var(--primary)}
+.chart .ctr{fill:var(--ink);font:800 20px var(--font-display)}
+.chart .ctr2{fill:var(--muted);font:500 10px var(--font-mono)}
+.legend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;min-width:0;flex:1 1 220px}
+.legend li{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px dashed var(--line)}
+.legend li:first-child{border-top:0}
+.sw{width:12px;height:12px;border-radius:3px;flex:none}
+.legend .v{margin-left:auto;font-family:var(--font-mono);font-size:.84rem;white-space:nowrap}
+.donut-wrap{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+.donut-wrap svg{flex:0 0 190px;width:190px;height:190px}
+.roadmap{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);overflow:hidden}
+.phase{padding:20px;border-right:1px solid var(--line);min-width:0}
+.phase:last-child{border-right:0}
+.phase .when{font-family:var(--font-mono);font-size:.78rem;color:var(--primary);letter-spacing:.06em;text-transform:uppercase}
+.phase h3{margin:4px 0 8px}
+.phase p{color:var(--muted);font-size:.92rem}
+@media (max-width:760px){.phase{border-right:0;border-bottom:1px solid var(--line)}.phase:last-child{border-bottom:0}}
+.split{display:flex;height:34px;border-radius:8px;overflow:hidden;font-family:var(--font-mono);font-size:.78rem;font-weight:500}
+.split span{display:grid;place-items:center;min-width:0;white-space:nowrap;overflow:hidden}
+
+/* footer */
+.foot{margin-top:24px;background:var(--surface);border-top:1px solid var(--line);padding-block:28px;color:var(--muted);font-size:.88rem}
+.foot-in{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
+.foot b{color:var(--ink)}
+.foot .reset{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;font-size:.84rem}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+<div id="app"></div>
+<div id="modal-root"></div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<script>
+(function(){
+'use strict';
+
+/* ================= helpers ================= */
+const $ = (s, el) => (el || document).querySelector(s);
+const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr = n => '₹' + Math.round(n).toLocaleString('en-IN');
+const p2 = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const fmtDay = s => new Date(s + 'T00:00:00').toLocaleDateString('en-IN', {weekday:'short', day:'numeric', month:'short'});
+const fmtTime = tm => { const a = tm.split(':').map(Number); return ((a[0] % 12) || 12) + ':' + p2(a[1]) + ' ' + (a[0] < 12 ? 'AM' : 'PM'); };
+const slotDt = (d, t) => new Date(d + 'T' + t + ':00');
+const uid = () => Math.random().toString(36).slice(2, 8).toUpperCase();
+const initials = n => n.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+
+const ICON = {
+  shield:'<path d="M12 3l7 3v5c0 4.5-3 8.4-7 10-4-1.6-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/>',
+  star:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9L3.5 9.7l5.9-.8L12 3.5z"/>',
+  pin:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  video:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/>',
+  home:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+  heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.5 4.5 0 0112 7.4 4.5 4.5 0 0119.5 10c0 5.4-7.5 10-7.5 10z"/>',
+  flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  play:'<path d="M8 5.5v13l11-6.5z"/>',
+  tag:'<path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.3"/>',
+  wallet:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12.5h3M3 10h18"/>',
+  users:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.4 2.7-6 6-6s6 2.6 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.5 2 4.5 5"/>',
+  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/>'
+};
+const ic = (n, cls) => '<svg class="ic ' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[n] + '</svg>';
+const LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="16" r="9" fill="var(--primary)"/><circle cx="21" cy="16" r="9" fill="var(--accent)" fill-opacity=".92"/></svg>';
+
+/* ================= constants ================= */
+const SUBJECTS = ['Maths','Physics','Chemistry','Biology','English','Hindi','Marathi','Coding','Accountancy','Economics'];
+const LEVELS = ['Class 5-7','Class 8-10','Class 11-12','JEE / NEET prep','Engineering year 1-2'];
+const MODE = {h:'At your home', t:"At tutor's place", v:'Video call'};
+const AREAS = ['Ghansoli','Koparkhairane','Airoli','Vashi','Thane','Nerul','Belapur','Kharghar'];
+const AREA_XY = {Thane:[210,48],Airoli:[300,112],Ghansoli:[352,168],Koparkhairane:[395,222],Vashi:[440,282],Nerul:[500,326],Belapur:[558,362],Kharghar:[612,402]};
+const PKG = {1:0, 5:0.05, 10:0.10};
+const CODES = {'TC-FIRST50':50, 'TC-FRIEND50':50, 'TC-CAMPUS50':50};
+const COMMISSION = 0.15;
+const SERVICE = 0.05;
+
+/* ================= pricing ================= */
+function quote(t, type, pkg, couponOff) {
+  const trial = type === 'trial';
+  const n = trial ? 1 : pkg;
+  const unit = trial ? Math.round(t.rate * 0.5) : t.rate;
+  const gross = unit * n;
+  const discount = trial ? 0 : Math.round(gross * PKG[pkg]);
+  const fee = gross - discount;
+  const service = Math.round(fee * SERVICE);
+  const coupon = couponOff || 0;
+  return {n:n, unit:unit, gross:gross, discount:discount, fee:fee, service:service, coupon:coupon, total:Math.max(0, fee + service - coupon)};
+}
+
+/* ================= seed data ================= */
+function seed() {
+  const today = new Date();
+  const d = n => ymd(addDays(today, n));
+  const T = (id, name, area, dist, subjects, levels, rate, rating, count, modes, exp, qual, tag, days, times, featured, joinedAgo) => ({
+    id:id, name:name, area:area, dist:dist, subjects:subjects, levels:levels, rate:rate, rating:rating, count:count,
+    modes:modes, exp:exp, qual:qual, tag:tag, days:days, times:times, featured:!!featured, status:'verified',
+    joined:d(-(joinedAgo == null ? 200 : joinedAgo)), hue:(parseInt(id.slice(1), 10) * 47) % 360, docs:null
+  });
+  const wk = [1,2,3,4,5], all = [0,1,2,3,4,5,6];
+  const tutors = [
+    T('t1','Priya Nair','Ghansoli',0.8,['Maths','Physics'],['Class 8-10','Class 11-12'],450,4.9,58,['h','t','v'],6,'M.Sc. Mathematics, University of Mumbai','Builds each concept from first principles, then drills with exam-style problems.',[1,2,3,4,5,6],['16:00','17:00','18:00','19:00'],true),
+    T('t2','Rohan Deshmukh','Koparkhairane',3.1,['Chemistry','Biology'],['Class 11-12','JEE / NEET prep'],550,4.8,41,['t','v'],5,'M.Sc. Organic Chemistry','NEET focus. Weekly mock tests and an error log for every student.',[1,3,5,6],['17:00','18:00','19:00','20:00']),
+    T('t3','Ananya Iyer','Airoli',6.2,['English','Hindi'],['Class 5-7','Class 8-10'],300,4.7,33,['h','v'],4,'B.A. English, M.Ed.','Grammar, writing and spoken English for school students.',wk,['15:00','16:00','17:00']),
+    T('t4','Aditya Patil','Vashi',10.9,['Maths','Coding'],['Class 8-10','Engineering year 1-2'],400,4.6,27,['h','t','v'],3,'B.E. Computer Engineering','Python and C for beginners, plus Class 10 Maths.',[0,2,4,6],['10:00','11:00','17:00','18:00']),
+    T('t5','Sneha Kulkarni','Ghansoli',1.4,['Accountancy','Economics'],['Class 11-12'],500,4.9,62,['h','t'],8,'M.Com, B.Ed.','Commerce stream specialist with chapter-wise revision sheets.',wk,['16:00','17:00','18:00'],true),
+    T('t6','Karan Mehta','Nerul',15.7,['Physics','Maths'],['JEE / NEET prep','Class 11-12'],700,4.8,49,['t','v'],9,'B.Tech, M.Tech Mechanical','Timed JEE problem-solving sessions with solution walkthroughs.',all,['18:00','19:00','20:00']),
+    T('t7','Isha Bhosale','Airoli',5.4,['Biology'],['Class 8-10','Class 11-12'],350,4.5,19,['h','v'],2,'B.Sc. Zoology','Diagram-based biology notes that are easy to revise.',[2,4,6],['16:00','17:00','18:00'],false,25),
+    T('t8','Vikram Joshi','Kharghar',27.5,['Maths'],['Class 8-10'],280,4.4,14,['v'],2,'B.Sc. Mathematics','Online Maths practice with a fixed weekly plan.',wk,['19:00','20:00'],false,70),
+    T('t9','Pooja Shetty','Koparkhairane',2.6,['English','Marathi'],['Class 5-7','Class 8-10'],320,4.7,37,['h','t'],7,'M.A. Marathi, B.Ed.','SSC board English and Marathi with regular writing practice.',[1,2,3,4,5,6],['15:00','16:00','17:00','18:00']),
+    T('t10','Aman Sharma','Thane',13.8,['Coding'],['Class 8-10','Engineering year 1-2'],600,4.9,31,['v'],5,'B.E. Information Technology','Build small projects: Python, web basics and data structures.',[0,2,4,6],['10:00','11:00','16:00','20:00']),
+    T('t11','Meera Pillai','Vashi',11.6,['Chemistry','Maths'],['Class 8-10','Class 11-12'],480,4.6,25,['h','t','v'],4,'M.Sc. Chemistry','Numericals made simple, with a doubt-clearing hour every week.',[1,2,4,5],['17:00','18:00','19:00']),
+    T('t12','Siddharth Rane','Ghansoli',1.1,['Economics','Maths'],['Class 11-12','Engineering year 1-2'],380,4.5,16,['h','t'],3,'M.A. Economics','Concept maps and past-paper practice for economics.',wk,['17:00','18:00','19:00'],false,40),
+    T('t13','Neha Gokhale','Belapur',19.8,['Hindi','English'],['Class 5-7','Class 8-10'],260,4.6,22,['h','v'],3,'M.A. Hindi','Reading, writing and grammar in small, friendly sessions.',[1,3,5,6],['16:00','17:00','18:00']),
+    T('t14','Rahul Jadhav','Airoli',7.0,['Physics'],['Class 11-12','JEE / NEET prep'],520,4.7,38,['t','v'],6,'M.Sc. Physics','Mechanics and electricity explained with simple lab demos.',[1,2,3,4,6],['18:00','19:00','20:00']),
+    T('t15','Kavya Menon','Nerul',16.4,['Maths','Economics'],['Class 8-10','Class 11-12'],430,4.8,30,['h','v'],5,'B.Sc. Statistics','Strong on statistics and board exam strategy.',all,['10:00','11:00','17:00','18:00']),
+    T('t16','Omkar Sawant','Koparkhairane',3.4,['Coding','Maths'],['Class 5-7','Class 8-10'],350,4.4,12,['h','t'],2,'B.E. Computer Science (pursuing)','Scratch and Python for school students, taught through games.',[2,4,6,0],['11:00','16:00','17:00'],false,10),
+    T('t17','Tanvi Chavan','Ghansoli',0.5,['Biology','Chemistry'],['Class 8-10'],340,4.8,28,['h','t'],3,'B.Sc. Life Sciences','Simple notes and weekly quizzes for SSC and CBSE science.',wk,['16:00','17:00','18:00'],false,90),
+    T('t18','Harsh Agarwal','Vashi',12.2,['Accountancy'],['Class 11-12'],450,4.5,18,['t','v'],4,'B.Com, CA Inter cleared','Journal to balance sheet with plenty of solved problems.',[1,3,5],['18:00','19:00','20:00']),
+    T('t19','Divya Rao','Thane',14.5,['English'],['Class 8-10','Class 11-12'],400,4.7,24,['v'],6,'M.A. English','Essay and comprehension coaching for board exams.',[1,2,3,4,5],['17:00','18:00','19:00']),
+    T('t20','Yash Kamble','Kharghar',28.3,['Maths','Physics'],['Engineering year 1-2'],500,4.6,17,['h','v'],4,'B.E. Mechanical Engineering','First-year engineering maths and physics, problem by problem.',[0,6,3],['10:00','11:00','19:00'])
+  ];
+  tutors.push(
+    Object.assign(T('p21','Ritika Salvi','Airoli',5.9,['Maths','Physics'],['Class 8-10'],300,0,0,['h','v'],1,'B.Sc. Physics (pursuing)','Patient, step-by-step help for Class 8 to 10.',[1,2,3,4,5],['16:00','17:00'],false,0),
+      {status:'pending', docs:{id:'ritika_id_card.jpg', proof:'bsc_marksheet.pdf', video:'intro_ritika.mp4'}}),
+    Object.assign(T('p22','Mohit Wagh','Nerul',16.1,['Coding'],['Class 8-10','Engineering year 1-2'],500,0,0,['v'],2,'B.E. Computer Engineering','Web basics and Python through small projects.',[0,6],['10:00','11:00','15:00'],false,0),
+      {status:'pending', docs:{id:'mohit_id_card.jpg', proof:'degree_certificate.pdf', video:'intro_mohit.mp4'}})
+  );
+  const byId = id => tutors.find(t => t.id === id);
+
+  const REV = [
+    ['Parent, Class 9','Explains patiently and uses real examples. Marks improved within two months.',5],
+    ['Student, Class 12','Always on time and shares practice sheets after every class.',5],
+    ['Parent, Class 8','The trial session made the decision easy. Very clear teaching.',4],
+    ['Student, Class 11','Doubts are cleared without rushing. Great for exam preparation.',5],
+    ['Parent, Class 10','Friendly and well prepared. Would recommend to other parents.',5]
+  ];
+  const reviews = [];
+  tutors.filter(t => t.status === 'verified').forEach((t, i) => {
+    [0, 1].forEach(k => {
+      const r = REV[(i + k * 2) % REV.length];
+      reviews.push({id:'r' + i + k, tutorId:t.id, name:r[0], text:r[1], rating:r[2], date:d(-(7 + i * 3 + k * 11))});
+    });
+  });
+
+  let bn = 0;
+  const mkB = (tutorId, who, opt, date, time, mode, status, me, extra) => {
+    const t = byId(tutorId);
+    const q = quote(t, opt === 'trial' ? 'trial' : 'full', opt === 'trial' ? 1 : +opt, 0);
+    bn++;
+    return Object.assign({
+      id:'TC-' + (100100 + bn * 37), tutorId:tutorId, studentId:me ? 'me' : 'x', student:who,
+      phone:me ? '9820012345' : '98200' + (10000 + bn * 131), opt:opt, n:q.n, fee:q.fee, service:q.service,
+      coupon:0, total:q.total, date:date, time:time, mode:mode, status:status, method:'upi', parent:!!me, rated:false, created:d(-14)
+    }, extra || {});
+  };
+  const bookings = [
+    mkB('t1','Kabir, Class 10','1',d(-5),'17:00','h','completed'),
+    mkB('t1','Diya, Class 9','5',d(-9),'18:00','t','completed'),
+    mkB('t1','Reyansh, Class 11','1',d(-12),'16:00','v','completed'),
+    mkB('t1','Myra, Class 8','trial',d(-20),'17:00','h','completed'),
+    mkB('t1','Arjun, Class 10','1',d(1),'17:00','h','confirmed'),
+    mkB('t1','Saanvi, Class 12','1',d(3),'16:00','t','confirmed'),
+    mkB('t1','Vivaan, Class 9','trial',d(2),'18:00','h','requested'),
+    mkB('t2','Aarav Sharma','1',d(-3),'17:00','v','completed', true),
+    mkB('t3','Aarav Sharma','trial',d(2),'16:00','h','confirmed', true)
+  ];
+
+  return {
+    v:1, role:'student',
+    me:{name:'Aarav Sharma', phone:'9820012345', tutorId:'t1', saved:['t4','t6'], code:'TC-AARAV10', wallet:2000},
+    tutors:tutors, bookings:bookings, reviews:reviews, reports:[
+      {id:'rp1', tutorId:'t7', reason:'Late to sessions', note:'Arrived 20 minutes late twice.', date:d(-2), status:'open'}
+    ]
+  };
+}
+
+const KEY = 'tutorconnect-demo-v1';
+function load() {
+  try { const j = localStorage.getItem(KEY); if (j) { const o = JSON.parse(j); if (o && o.v === 1) return o; } } catch (e) {}
+  return seed();
+}
+let S = load();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+/* ================= domain helpers ================= */
+const tutor = id => S.tutors.find(t => t.id === id);
+const visible = () => S.tutors.filter(t => t.status === 'verified');
+const myBookings = () => S.bookings.filter(b => b.studentId === 'me');
+const sessionFee = b => b.fee / b.n;
+const commRate = (t, date) => (slotDt(date, '00:00') - slotDt(t.joined, '00:00')) < 30 * 864e5 ? 0 : COMMISSION;
+const zeroUntil = t => ymd(addDays(slotDt(t.joined, '00:00'), 30));
+
+function openSlots(t, skipId) {
+  const out = [], now = new Date();
+  for (let i = 0; i < 7; i++) {
+    const day = addDays(now, i), date = ymd(day);
+    let times = [];
+    if (t.days.includes(day.getDay())) {
+      times = t.times.filter(tm => {
+        if (slotDt(date, tm) - now < 2 * 3600e3) return false;
+        return !S.bookings.some(b => b.id !== skipId && b.tutorId === t.id && b.date === date && b.time === tm && (b.status === 'requested' || b.status === 'confirmed'));
+      });
+    }
+    out.push({date:date, label:fmtDay(date), times:times});
+  }
+  return out;
+}
+
+function cancelCalc(b) {
+  const hrs = (slotDt(b.date, b.time) - new Date()) / 36e5;
+  const free = b.status === 'requested' || hrs >= 12;
+  const penalty = free ? 0 : Math.round(sessionFee(b) * 0.2);
+  return {hrs:hrs, free:free, penalty:penalty, refund:b.total - penalty};
+}
+
+function addReview(b, rating, text) {
+  const t = tutor(b.tutorId);
+  t.rating = Math.round(((t.rating * t.count + rating) / (t.count + 1)) * 100) / 100;
+  t.count += 1;
+  S.reviews.push({id:'r' + uid(), tutorId:t.id, name:'You, ' + b.student, text:text || 'No comment added.', rating:rating, date:ymd(new Date())});
+  b.rated = rating;
+}
+
+function tutorStats(t) {
+  let gross = 0, comm = 0, done = 0;
+  S.bookings.filter(b => b.tutorId === t.id && b.status === 'completed').forEach(b => {
+    const f = sessionFee(b); gross += f; comm += f * commRate(t, b.date); done++;
+  });
+  return {done:done, gross:gross, comm:comm, net:gross - comm};
+}
+
+/* ================= UI state ================= */
+const defaultFilters = () => ({subject:'', area:'', maxPrice:800, minRating:0, maxDist:30, mode:'', sort:'featured'});
+const U = {view:'home', profileId:null, listMode:'list', mapSel:null, filters:defaultFilters(), modal:null, signupStep:1};
+
+const av = (t, size) => '<span class="av" style="--h:' + t.hue + ';--sz:' + (size || 48) + 'px" aria-hidden="true">' + esc(initials(t.name)) + '</span>';
+const vbadge = () => '<span class="vbadge" title="ID, subject proof and intro video checked">' + ic('shield') + 'Verified</span>';
+const ratingHtml = t => t.count ? '<span class="rating">' + ic('star', 'fill') + '<b class="num">' + t.rating.toFixed(1) + '</b><span>(' + t.count + ')</span></span>' : '<span class="chip">New tutor</span>';
+const chips = arr => '<div class="chips">' + arr.map(s => '<span class="chip">' + esc(s) + '</span>').join('') + '</div>';
+const statusChip = s => '<span class="st ' + s + '">' + ({requested:'Awaiting tutor', confirmed:'Confirmed', completed:'Completed', cancelled:'Cancelled', declined:'Declined', pending:'Verification pending', verified:'Verified', rejected:'Rejected', suspended:'Suspended'}[s] || s) + '</span>';
+const opts = (arr, sel, all) => (all ? '<option value="">' + all + '</option>' : '') + arr.map(x => '<option' + (x === sel ? ' selected' : '') + '>' + esc(x) + '</option>').join('');
+
+/* ================= shell ================= */
+function headerHtml() {
+  const dash = {student:['student', 'My sessions'], tutor:['tutor', 'Tutor dashboard'], admin:['admin', 'Admin']}[S.role];
+  const nav = [['home', 'Home'], ['find', 'Find tutors'], ['about', 'Business plan'], ['signup', 'Become a tutor'], dash];
+  const items = nav.map(n => {
+    const on = U.view === n[0] || (U.view === 'profile' && n[0] === 'find');
+    return '<button class="nav-link' + (on ? ' on' : '') + '" data-act="nav" data-to="' + n[0] + '"' + (on ? ' aria-current="page"' : '') + '>' + n[1] + '</button>';
+  }).join('');
+  const roles = ['student', 'tutor', 'admin'].map(r =>
+    '<button class="role' + (S.role === r ? ' on' : '') + '" data-act="role" data-role="' + r + '" aria-pressed="' + (S.role === r) + '">' + r[0].toUpperCase() + r.slice(1) + '</button>').join('');
+  return '<header class="top"><div class="wrap top-in">' +
+    '<button class="brand" data-act="nav" data-to="home" aria-label="TutorConnect home">' + LOGO + '<span>TutorConnect</span></button>' +
+    '<nav class="nav" aria-label="Main">' + items + '</nav>' +
+    '<div class="roles" role="group" aria-label="Demo role">' + roles + '</div></div></header>' +
+    '<div class="strip"><div class="wrap">Demo prototype for a college project. Tutors, reviews and payments are sample data, and no real payment is taken.</div></div>';
+}
+
+function footerHtml() {
+  return '<footer class="foot"><div class="wrap foot-in">' +
+    '<div><b>TutorConnect</b><br>Digital Business Startup Proposal, Assignment 10<br>Smt. Indira Gandhi College of Engineering, Ghansoli, Navi Mumbai<br>Guided by Prof. Shruti Gundal</div>' +
+    '<div>Team: Vedang Tushar Chaudhari, Tushar Chaudhari,<br>Shraddha Damse, Maitreya Gaikwad, Mayank<br><button class="reset" data-act="reset">Reset demo data</button></div>' +
+    '</div></footer>';
+}
+
+/* ================= home ================= */
+function homeHtml() {
+  const t = tutor('t1');
+  const usps = [
+    ['shield', 'Verified tutors only', 'ID and subject proof are checked, and every tutor records a short intro video, before a profile goes live.'],
+    ['clock', 'Trial session first', 'Book a 30-minute trial at half price. Buy a full package only when the fit feels right.'],
+    ['tag', 'Affordable fees', 'No large agency overhead, so fees stay below big coaching franchises.'],
+    ['wallet', 'Flexible income', 'College students and educators earn part-time and pay nothing until they earn.'],
+    ['star', 'Ratings that count', 'Every class ends with a rating. Low scores lead to review and removal.']
+  ];
+  return '<section class="hero"><div class="wrap hero-in">' +
+    '<div class="hero-copy"><p class="eyebrow">Hyperlocal tutoring in Navi Mumbai</p>' +
+    '<h1>A <mark>verified</mark> tutor, right in your neighbourhood.</h1>' +
+    '<p class="lead">Search by subject, price, rating and distance. Try a trial session first, then pay and rate inside the app.</p>' +
+    '<form class="hsearch" data-form="hsearch">' +
+    '<label class="fld"><span>Subject</span><select id="hs-subject">' + opts(SUBJECTS, '', 'Any subject') + '</select></label>' +
+    '<label class="fld"><span>Area</span><select id="hs-area">' + opts(AREAS, '', 'Any area') + '</select></label>' +
+    '<button class="btn primary lg" type="submit">' + ic('search') + 'Find tutors</button></form>' +
+    '<ul class="trust"><li>' + ic('check') + 'ID and subject proof checked</li><li>' + ic('check') + 'Trial before you pay</li><li>' + ic('check') + 'In-app payment and ratings</li></ul></div>' +
+    '<aside class="hero-card" aria-label="Example of a verified tutor"><div class="row">' + av(t, 56) + '<div><h3>' + esc(t.name) + '</h3><p class="meta">' + ic('pin') + esc(t.area) + ', ' + t.dist + ' km away</p></div></div>' +
+    chips(t.subjects) +
+    '<ul class="checks"><li><span class="ok">' + ic('check') + '</span>ID card checked<small>DONE</small></li><li><span class="ok">' + ic('check') + '</span>M.Sc. Mathematics proof checked<small>DONE</small></li><li><span class="ok">' + ic('check') + '</span>Intro video reviewed<small>DONE</small></li></ul>' +
+    '<div class="tcard-foot"><div class="rate"><b>' + inr(t.rate) + '</b><span>/hour</span></div>' + ratingHtml(t) + '</div>' +
+    '<button class="btn accent" data-act="book" data-id="t1" data-opt="trial">Book a trial for ' + inr(Math.round(t.rate / 2)) + '</button></aside>' +
+    '</div></section>' +
+    '<div style="background:var(--surface);border-bottom:1px solid var(--line)"><div class="wrap"><div class="stats" style="border:0">' +
+    '<div class="stat"><b>₹1,00,000 crore+</b><span>estimated size of India’s private tuition and after-school market</span></div>' +
+    '<div class="stat"><b>70%+</b><span>of school and college students take outside tutoring</span></div>' +
+    '<div class="stat"><b>12-14 months</b><span>projected break-even at about 500 active weekly sessions</span></div>' +
+    '</div></div></div>' +
+    '<section class="section"><div class="wrap"><div class="sec-head"><p class="eyebrow">How it works</p><h2>From search to first class in four steps</h2></div>' +
+    '<ol class="steps"><li><h3>Tutor is verified</h3><p>ID check, subject proof and an intro video before any tutor can go live.</p></li>' +
+    '<li><h3>You search nearby</h3><p>Filter by subject, price, rating and distance from home.</p></li>' +
+    '<li><h3>Book a trial</h3><p>Test the fit for half the hourly rate before buying a full package.</p></li>' +
+    '<li><h3>Learn, pay, rate</h3><p>Sessions are tracked, payment is digital and you rate every class.</p></li></ol></div></section>' +
+    '<section class="section alt"><div class="wrap"><div class="sec-head"><p class="eyebrow">Why TutorConnect</p><h2>Local, verified, affordable and flexible</h2></div>' +
+    '<div class="usp">' + usps.map(u => '<div class="usp-row"><span class="usp-ic">' + ic(u[0]) + '</span><div><h3>' + u[1] + '</h3><p>' + u[2] + '</p></div></div>').join('') + '</div></div></section>' +
+    '<section class="section"><div class="wrap"><div class="cta-band"><div><h2>Teach part-time. Zero commission in your first month.</h2><p>Sign up, upload your documents and go live once an admin approves your profile.</p></div>' +
+    '<button class="btn accent lg" data-act="nav" data-to="signup">Become a tutor ' + ic('arrow') + '</button></div></div></section>';
+}
+
+/* ================= find ================= */
+function filtered() {
+  const f = U.filters;
+  const l = visible().filter(t => (!f.subject || t.subjects.includes(f.subject)) && (!f.area || t.area === f.area) &&
+    t.rate <= f.maxPrice && t.rating >= f.minRating && t.dist <= f.maxDist && (!f.mode || t.modes.includes(f.mode)));
+  const by = {
+    featured:(a, b) => (b.featured - a.featured) || (b.rating - a.rating),
+    rating:(a, b) => (b.rating - a.rating) || (b.count - a.count),
+    price:(a, b) => a.rate - b.rate,
+    distance:(a, b) => a.dist - b.dist
+  }[f.sort];
+  return l.sort(by);
+}
+
+function tutorCard(t) {
+  const saved = S.me.saved.includes(t.id);
+  return '<article class="tcard" aria-label="' + esc(t.name) + '">' + (t.featured ? '<span class="feat">Featured</span>' : '') +
+    '<div class="tcard-top">' + av(t) + '<div class="tcard-id"><h3><button class="link" data-act="profile" data-id="' + t.id + '">' + esc(t.name) + '</button>' + vbadge() + '</h3>' +
+    '<p class="meta">' + ic('pin') + esc(t.area) + ' · ' + t.dist + ' km away</p></div>' +
+    '<button class="icon-btn" data-act="save" data-id="' + t.id + '" aria-pressed="' + saved + '" aria-label="' + (saved ? 'Remove from saved tutors' : 'Save tutor') + '">' + ic('heart', saved ? 'on' : '') + '</button></div>' +
+    chips(t.subjects) + '<p class="tag">' + esc(t.tag) + '</p>' +
+    '<div class="meta">' + t.modes.map(m => esc(MODE[m])).join(' · ') + '</div>' +
+    '<div class="tcard-foot"><div class="rate"><b>' + inr(t.rate) + '</b><span>/hour</span></div>' + ratingHtml(t) + '</div>' +
+    '<div class="btn-row"><button class="btn ghost" data-act="profile" data-id="' + t.id + '">View profile</button>' +
+    '<button class="btn primary" data-act="book" data-id="' + t.id + '" data-opt="trial">Book trial</button></div></article>';
+}
+
+function pinXY(t) {
+  const b = AREA_XY[t.area] || [320, 200], n = parseInt(t.id.slice(1), 10);
+  return [b[0] + ((n * 37) % 43) - 21, b[1] + ((n * 53) % 35) - 17];
+}
+
+function mapHtml(list) {
+  const sel = U.mapSel ? tutor(U.mapSel) : null;
+  const labels = AREAS.map(a => '<text class="map-lbl" x="' + (AREA_XY[a][0] + 18) + '" y="' + (AREA_XY[a][1] - 20) + '">' + a.toUpperCase() + '</text>').join('');
+  const pins = list.map(t => {
+    const p = pinXY(t), on = U.mapSel === t.id;
+    return '<g class="pin' + (on ? ' sel' : '') + '" data-act="mappin" data-id="' + t.id + '" tabindex="0" role="button" aria-label="' + esc(t.name + ', ' + t.area) + '" transform="translate(' + p[0] + ',' + p[1] + ')"><circle r="' + (on ? 13 : 10) + '"/><text y="3" text-anchor="middle">' + esc(initials(t.name)) + '</text></g>';
+  }).join('');
+  const home = AREA_XY.Ghansoli;
+  return '<div class="mapbox"><svg viewBox="0 0 680 440" role="img" aria-label="Illustrative map of Navi Mumbai with tutor pins">' +
+    '<rect class="map-bg" width="680" height="440"/>' +
+    '<path class="map-water" d="M0 300 C90 270 150 340 250 322 S420 372 520 410 L560 440 L0 440Z"/>' +
+    '<path class="map-road" d="M130 18 C210 80 300 130 352 168 S520 290 668 420"/>' +
+    '<path class="map-road" d="M20 230 C140 210 250 190 352 168 S520 110 660 90"/>' +
+    labels +
+    '<g class="home-pin" transform="translate(' + home[0] + ',' + home[1] + ')"><circle r="7"/></g>' +
+    '<text class="map-lbl" x="' + (home[0] - 6) + '" y="' + (home[1] + 26) + '" text-anchor="end">HOME (DEMO)</text>' +
+    pins + '</svg><div class="map-note">Illustrative map, not to scale. Select a pin to see the tutor.</div></div>' +
+    '<div class="map-sel">' + (sel && list.includes(sel) ? tutorCard(sel) : '') + '</div>';
+}
+
+function countText() { const n = filtered().length; return n + (n === 1 ? ' verified tutor' : ' verified tutors'); }
+
+function resultsHtml() {
+  const l = filtered();
+  if (!l.length) return '<div class="empty"><b>No tutors match these filters</b>Try a higher price limit or a larger distance.<div style="margin-top:12px"><button class="btn ghost sm" data-act="resetf">Reset filters</button></div></div>';
+  return U.listMode === 'map' ? mapHtml(l) : '<div class="tgrid">' + l.map(tutorCard).join('') + '</div>';
+}
+
+function findHtml() {
+  const f = U.filters;
+  const rt = [[0, 'Any rating'], [4, '4.0 and up'], [4.5, '4.5 and up'], [4.8, '4.8 and up']].map(r => '<option value="' + r[0] + '"' + (+f.minRating === r[0] ? ' selected' : '') + '>' + r[1] + '</option>').join('');
+  const md = [['', 'Any mode'], ['h', MODE.h], ['t', MODE.t], ['v', MODE.v]].map(r => '<option value="' + r[0] + '"' + (f.mode === r[0] ? ' selected' : '') + '>' + r[1] + '</option>').join('');
+  const so = [['featured', 'Featured first'], ['rating', 'Highest rating'], ['price', 'Lowest price'], ['distance', 'Nearest']].map(r => '<option value="' + r[0] + '"' + (f.sort === r[0] ? ' selected' : '') + '>' + r[1] + '</option>').join('');
+  return '<section class="wrap page"><div class="page-head"><h1>Find tutors</h1><p class="sub">Verified tutors near Ghansoli. Distances are measured from the demo student’s home.</p></div>' +
+    '<div class="find"><aside class="filters card" aria-label="Filters"><h2>Filters</h2>' +
+    '<label class="fld"><span>Subject</span><select data-filter="subject">' + opts(SUBJECTS, f.subject, 'All subjects') + '</select></label>' +
+    '<label class="fld"><span>Area</span><select data-filter="area">' + opts(AREAS, f.area, 'All areas') + '</select></label>' +
+    '<div class="rng"><div class="rng-top"><label class="lbl" for="f-price">Max price per hour</label><output id="o-maxPrice">' + inr(f.maxPrice) + '</output></div><input type="range" id="f-price" data-filter="maxPrice" min="250" max="800" step="10" value="' + f.maxPrice + '"></div>' +
+    '<div class="rng"><div class="rng-top"><label class="lbl" for="f-dist">Max distance</label><output id="o-maxDist">' + f.maxDist + ' km</output></div><input type="range" id="f-dist" data-filter="maxDist" min="1" max="30" step="1" value="' + f.maxDist + '"></div>' +
+    '<label class="fld"><span>Minimum rating</span><select data-filter="minRating">' + rt + '</select></label>' +
+    '<label class="fld"><span>Where</span><select data-filter="mode">' + md + '</select></label>' +
+    '<button class="btn ghost sm" data-act="resetf">Reset filters</button></aside>' +
+    '<div class="find-main"><div class="find-bar"><b id="count" aria-live="polite">' + countText() + '</b>' +
+    '<div style="display:flex;gap:10px;flex-wrap:wrap"><label class="fld" style="flex-direction:row;align-items:center;gap:8px"><span>Sort</span><select data-filter="sort" style="width:auto">' + so + '</select></label>' +
+    '<div class="seg" role="group" aria-label="Result view"><button class="' + (U.listMode === 'list' ? 'on' : '') + '" data-act="lmode" data-v="list" aria-pressed="' + (U.listMode === 'list') + '">List</button><button class="' + (U.listMode === 'map' ? 'on' : '') + '" data-act="lmode" data-v="map" aria-pressed="' + (U.listMode === 'map') + '">Map</button></div></div></div>' +
+    '<div id="results">' + resultsHtml() + '</div></div></div></section>';
+}
+
+/* ================= profile ================= */
+function profileHtml() {
+  const t = tutor(U.profileId);
+  if (!t || t.status !== 'verified') return '<section class="wrap page"><div class="empty"><b>Tutor not found</b><button class="btn primary" data-act="nav" data-to="find">Back to search</button></div></section>';
+  const revs = S.reviews.filter(r => r.tutorId === t.id).slice(-6).reverse();
+  const slots = openSlots(t);
+  const qt = quote(t, 'trial', 1, 0);
+  const saved = S.me.saved.includes(t.id);
+  const week = slots.map(d => '<div class="day"><b>' + d.label + '</b><div class="slots">' + (d.times.length ?
+    d.times.map(tm => '<button class="slot" data-act="book" data-id="' + t.id + '" data-opt="trial" data-date="' + d.date + '" data-time="' + tm + '">' + fmtTime(tm) + '</button>').join('') :
+    '<span class="none">No open slots</span>') + '</div></div>').join('');
+  const reviews = revs.length ? revs.map(r => '<div class="rev"><header><span>' + esc(r.name) + ' · ' + fmtDay(r.date) + '</span><span class="stars" aria-label="' + r.rating + ' out of 5">' + ic('star', 'fill') + ' ' + r.rating + '</span></header><p>' + esc(r.text) + '</p></div>').join('') : '<p class="muted">No reviews yet.</p>';
+  const ctas = '<button class="btn accent" data-act="book" data-id="' + t.id + '" data-opt="trial">Book trial session</button><button class="btn primary" data-act="book" data-id="' + t.id + '" data-opt="1">Book full session</button>';
+  return '<section class="wrap page"><button class="back" data-act="nav" data-to="find">' + ic('arrow') + 'Back to results</button>' +
+    '<div class="prof"><div class="stack" style="gap:0">' +
+    '<div class="prof-head">' + av(t, 76) + '<div class="grow"><h1>' + esc(t.name) + vbadge() + '</h1>' +
+    '<p class="meta" style="margin-top:8px;flex-wrap:wrap;gap:4px 14px"><span>' + ic('pin') + esc(t.area) + ', ' + t.dist + ' km from home</span>' + ratingHtml(t) + '<span>' + t.exp + ' years teaching</span></p></div>' +
+    '<div class="btn-row" style="flex:0 0 auto"><button class="btn ghost sm" data-act="save" data-id="' + t.id + '" aria-pressed="' + saved + '">' + ic('heart', saved ? 'on' : '') + (saved ? 'Saved' : 'Save') + '</button>' +
+    '<button class="btn ghost sm" data-act="report" data-id="' + t.id + '">' + ic('flag') + 'Report</button></div></div>' +
+    '<div class="blk"><h2>About</h2><p>' + esc(t.tag) + '</p></div>' +
+    '<div class="blk"><h2>Subjects and classes</h2><dl class="dl"><dt>Subjects</dt><dd>' + chips(t.subjects) + '</dd><dt>Classes</dt><dd>' + chips(t.levels) + '</dd><dt>Where</dt><dd>' + t.modes.map(m => esc(MODE[m])).join(', ') + '</dd></dl></div>' +
+    '<div class="blk"><h2>Qualifications</h2><dl class="dl"><dt>Education</dt><dd>' + esc(t.qual) + '</dd><dt>Experience</dt><dd>' + t.exp + ' years</dd><dt>Checked by us</dt><dd>ID card, subject proof and intro video</dd></dl></div>' +
+    '<div class="blk"><h2>Intro video</h2><button class="video-ph" data-act="play" aria-label="Play intro video"><span class="play">' + ic('play') + '</span><small>' + esc(t.name.split(' ')[0]) + ' introduces the teaching style · 0:45</small></button></div>' +
+    '<div class="blk"><h2>Availability this week</h2><p class="muted" style="margin-bottom:8px">Select a time to start booking.</p><div class="week">' + week + '</div></div>' +
+    '<div class="blk"><h2>Reviews</h2>' + reviews + '<p class="muted" style="font-size:.8rem;margin-top:8px">Reviews shown here are sample data for the demo.</p></div></div>' +
+    '<aside class="card price-card" aria-label="Pricing and booking"><div><span class="muted">From</span><div class="big num">' + inr(t.rate) + '<span class="muted" style="font-size:1rem;font-weight:500"> /hour</span></div></div>' +
+    '<div class="note">Trial session, 30 minutes: <b>' + inr(qt.fee) + '</b>. Packages of 5 or 10 sessions save 5% or 10%.</div>' + ctas +
+    '<ul><li>' + ic('check') + 'Tutor is verified by ID, subject proof and intro video</li><li>' + ic('check') + 'Parents can get booking details by message</li><li>' + ic('check') + 'Choose a video call if you prefer</li><li>' + ic('check') + 'Free cancellation up to 12 hours before the class</li></ul></aside></div></section>' +
+    '<div class="mobile-cta">' + ctas + '</div>';
+}
+
+/* ================= sessions ================= */
+function sessCard(b, asTutor) {
+  const t = tutor(b.tutorId);
+  const who = asTutor ? {name:b.student, hue:(b.student.length * 53) % 360} : t;
+  const upcoming = b.status === 'requested' || b.status === 'confirmed';
+  let acts = '';
+  if (!asTutor) {
+    if (upcoming) {
+      if (b.status === 'confirmed') acts += '<button class="btn ghost sm" data-act="resched" data-id="' + b.id + '">Reschedule</button>';
+      acts += '<button class="btn danger sm" data-act="cancel" data-id="' + b.id + '">Cancel</button>';
+      if (b.status === 'confirmed') acts += '<button class="btn ghost sm" data-act="complete" data-id="' + b.id + '" title="Demo only: pretend this session has happened">Mark done (demo)</button>';
+    } else if (b.status === 'completed') {
+      acts = (b.rated ? '<span class="rating">' + ic('star', 'fill') + '<b>You rated ' + b.rated + '</b></span>' : '<button class="btn primary sm" data-act="rate" data-id="' + b.id + '">Rate and review</button>') +
+        '<button class="btn ghost sm" data-act="profile" data-id="' + t.id + '">Book again</button>';
+    }
+  } else {
+    if (b.status === 'requested') acts = '<button class="btn primary sm" data-act="accept" data-id="' + b.id + '">Accept</button><button class="btn ghost sm" data-act="decline" data-id="' + b.id + '">Decline</button>';
+    if (b.status === 'confirmed') acts = '<button class="btn ghost sm" data-act="complete" data-id="' + b.id + '" title="Demo only: pretend this session has happened">Mark done (demo)</button>';
+  }
+  const refund = (b.status === 'cancelled' || b.status === 'declined') ? '<div class="sess-meta"><span>' + (b.refund != null ? 'Refunded ' + inr(b.refund) + (b.penalty ? ' after a ' + inr(b.penalty) + ' late-cancellation fee' : '') : 'Refunded in full') + '</span></div>' : '';
+  return '<div class="card sess">' + av(who, 44) + '<div class="sess-main"><h3>' + esc(asTutor ? b.student : t.name) + statusChip(b.status) + '</h3>' +
+    '<div class="sess-meta"><span>' + ic('clock') + fmtDay(b.date) + ', ' + fmtTime(b.time) + '</span><span>' + ic('pin') + esc(MODE[b.mode]) + '</span>' +
+    '<span>' + (b.opt === 'trial' ? 'Trial, 30 min' : (b.n > 1 ? b.n + '-session package' : 'Single session')) + '</span>' +
+    (asTutor ? '<span>You earn ' + inr(sessionFee(b) * (1 - commRate(t, b.date))) + '</span>' : '<span>' + inr(b.total) + ' paid</span>') +
+    (b.parent ? '<span>' + ic('users') + (asTutor ? 'Parent notified' : 'Parent notified') + '</span>' : '') +
+    '<span class="mono">' + b.id + '</span></div>' + refund + '</div><div class="sess-act">' + acts + '</div></div>';
+}
+
+function studentHtml() {
+  const bs = myBookings().sort((a, b) => slotDt(a.date, a.time) - slotDt(b.date, b.time));
+  const live = b => b.status === 'requested' || b.status === 'confirmed';
+  const up = bs.filter(live), past = bs.filter(b => !live(b)).reverse();
+  const done = bs.filter(b => b.status === 'completed').length;
+  const saved = S.me.saved.map(tutor).filter(t => t && t.status === 'verified');
+  return '<section class="wrap page"><div class="page-head"><h1>Hello, ' + esc(S.me.name.split(' ')[0]) + '</h1><p class="sub">Your sessions, saved tutors and referral code in one place.</p></div>' +
+    '<div class="tiles"><div class="card tile"><span>Upcoming sessions</span><b class="num">' + up.length + '</b></div><div class="card tile"><span>Sessions completed</span><b class="num">' + done + '</b></div>' +
+    '<div class="card tile"><span>Wallet balance (demo)</span><b class="num">' + inr(S.me.wallet) + '</b></div><div class="card tile"><span>Saved tutors</span><b class="num">' + saved.length + '</b></div></div>' +
+    '<div class="dash"><div class="stack"><div class="h-sec"><h2>Upcoming</h2><button class="btn ghost sm" data-act="nav" data-to="find">Find another tutor</button></div>' +
+    (up.length ? up.map(b => sessCard(b, false)).join('') : '<div class="empty"><b>No upcoming sessions</b>Book a trial with a verified tutor to get started.<div style="margin-top:12px"><button class="btn primary sm" data-act="nav" data-to="find">Find tutors</button></div></div>') +
+    '<div class="h-sec"><h2>Past sessions</h2></div>' + (past.length ? past.map(b => sessCard(b, false)).join('') : '<p class="muted">Completed and cancelled sessions appear here.</p>') + '</div>' +
+    '<div class="stack"><div class="card pad stack"><h3>Refer a friend</h3><p class="muted">Friends get ₹50 off their first booking and you earn ₹50 credit.</p>' +
+    '<div class="code"><span id="refcode">' + esc(S.me.code) + '</span><button class="btn ghost sm" data-act="copy" data-text="' + esc(S.me.code) + '">' + ic('copy') + 'Copy</button></div>' +
+    '<p class="muted" style="font-size:.84rem">To try a code at checkout, use TC-FIRST50.</p></div>' +
+    '<div class="card pad stack"><h3>Cancellation policy</h3><p class="muted">Cancel free until 12 hours before the class. After that, a 20% fee on the session applies. If the tutor has not accepted yet, you can always cancel free.</p></div>' +
+    '<div class="card pad"><h3 style="margin-bottom:6px">Saved tutors</h3>' + (saved.length ? saved.map(t => '<div class="mini">' + av(t, 36) + '<div class="grow"><button class="link" style="font-weight:600" data-act="profile" data-id="' + t.id + '">' + esc(t.name) + '</button><div class="meta">' + esc(t.subjects.join(', ')) + '</div></div><span class="num">' + inr(t.rate) + '</span></div>').join('') : '<p class="muted">Tap the heart on a tutor to save them here.</p>') + '</div></div></div></section>';
+}
+
+/* ================= tutor dashboard ================= */
+function tutorHtml() {
+  const t = tutor(S.me.tutorId);
+  if (!t) return '<section class="wrap page"><div class="empty"><b>No tutor profile yet</b><button class="btn primary" data-act="nav" data-to="signup">Become a tutor</button></div></section>';
+  const head = '<div class="page-head"><h1>Tutor dashboard</h1><p class="sub">' + esc(t.name) + ', ' + esc(t.area) + ' ' + statusChip(t.status) + '</p></div>';
+  if (t.status === 'pending') {
+    const docs = t.docs || {};
+    return '<section class="wrap page">' + head + '<div class="card pad stack" style="max-width:640px"><h2>Verification pending</h2><p class="muted">An admin is checking your documents. You will appear in search with a Verified badge once approved.</p>' +
+      '<ul class="timeline"><li><span class="dot"></span><div><b>ID proof</b><div class="mono muted">' + esc(docs.id || 'uploaded') + '</div></div></li><li><span class="dot"></span><div><b>Subject proof</b><div class="mono muted">' + esc(docs.proof || 'uploaded') + '</div></div></li><li><span class="dot"></span><div><b>Intro video</b><div class="mono muted">' + esc(docs.video || 'uploaded') + '</div></div></li></ul>' +
+      '<div class="note">Demo tip: switch to Admin at the top and approve this profile.</div><div class="btn-row"><button class="btn primary" data-act="role" data-role="admin">Switch to Admin</button></div></div></section>';
+  }
+  if (t.status !== 'verified') {
+    return '<section class="wrap page">' + head + '<div class="card pad stack" style="max-width:640px"><h2>Your profile is ' + t.status + '</h2><p class="muted">' + (t.status === 'rejected' ? 'The documents could not be verified. You can apply again with clearer documents.' : 'An admin has paused this profile. Contact support to resume.') + '</p>' +
+      (t.status === 'rejected' ? '<div class="btn-row"><button class="btn primary" data-act="nav" data-to="signup">Apply again</button></div>' : '') + '</div></section>';
+  }
+  const st = tutorStats(t);
+  const reqs = S.bookings.filter(b => b.tutorId === t.id && b.status === 'requested').sort((a, b) => slotDt(a.date, a.time) - slotDt(b.date, b.time));
+  const sched = S.bookings.filter(b => b.tutorId === t.id && b.status === 'confirmed').sort((a, b) => slotDt(a.date, a.time) - slotDt(b.date, b.time));
+  const revs = S.reviews.filter(r => r.tutorId === t.id).slice(-4).reverse();
+  const zu = zeroUntil(t), inZero = ymd(new Date()) < zu;
+  return '<section class="wrap page">' + head +
+    '<div class="tiles"><div class="card tile"><span>Gross earnings</span><b class="num">' + inr(st.gross) + '</b></div>' +
+    '<div class="card tile"><span>Commission (' + (inZero ? '0% for now' : '15%') + ')</span><b class="num">' + inr(st.comm) + '</b></div>' +
+    '<div class="card tile hl"><span>Net payout</span><b class="num">' + inr(st.net) + '</b></div>' +
+    '<div class="card tile"><span>Sessions done</span><b class="num">' + st.done + '</b></div></div>' +
+    '<div class="dash"><div class="stack">' +
+    '<div class="h-sec"><h2>Booking requests</h2></div>' + (reqs.length ? reqs.map(b => sessCard(b, true)).join('') : '<p class="muted">No new requests. They appear here as students book you.</p>') +
+    '<div class="h-sec"><h2>Schedule</h2></div>' + (sched.length ? sched.map(b => sessCard(b, true)).join('') : '<p class="muted">Accepted sessions appear here.</p>') +
+    '<div class="h-sec"><h2>Reviews received</h2></div><div class="card pad">' + (revs.length ? revs.map(r => '<div class="rev"><header><span>' + esc(r.name) + ' · ' + fmtDay(r.date) + '</span><span class="stars">' + ic('star', 'fill') + ' ' + r.rating + '</span></header><p>' + esc(r.text) + '</p></div>').join('') : '<p class="muted">No reviews yet.</p>') + '</div></div>' +
+    '<div class="stack">' + (inZero ? '<div class="note ok"><b>Zero commission</b> until ' + fmtDay(zu) + '. After that, 15% is deducted from each session fee.</div>' : '<div class="note">Commission is 15% of each session fee. The student’s service fee goes to the platform, not to you.</div>') +
+    '<div class="card pad stack"><h3>Feature my profile</h3><p class="muted">Paid placement puts you at the top of search results for 7 days.</p>' +
+    (t.featured ? '<div class="note ok">Your profile is featured.</div>' : '<button class="btn accent" data-act="feature">Feature for ' + inr(499) + ' (simulated)</button>') + '</div>' +
+    '<div class="card pad stack"><h3>Your public profile</h3><p class="muted">' + t.count + ' reviews, ' + t.rating.toFixed(1) + ' average.</p><button class="btn ghost" data-act="profile" data-id="' + t.id + '">View as a student</button></div></div></div></section>';
+}
+
+/* ================= admin ================= */
+function adminHtml() {
+  const pend = S.tutors.filter(t => t.status === 'pending');
+  const live = S.bookings.filter(b => b.status !== 'cancelled' && b.status !== 'declined');
+  const gmv = live.reduce((a, b) => a + b.total, 0);
+  const rev = live.reduce((a, b) => { const t = tutor(b.tutorId); return a + b.service + b.fee * commRate(t, b.date); }, 0);
+  const openRep = S.reports.filter(r => r.status === 'open');
+  const rows = S.tutors.filter(t => t.status === 'verified' || t.status === 'suspended').map(t =>
+    '<tr><td><b>' + esc(t.name) + '</b><div class="muted">' + esc(t.area) + '</div></td><td>' + esc(t.subjects.join(', ')) + '</td><td class="r num">' + (t.count ? t.rating.toFixed(2) : 'New') + '</td><td class="r num">' + t.count + '</td><td>' + statusChip(t.status) + '</td><td class="r">' +
+    (t.status === 'verified' ? '<button class="btn danger sm" data-act="suspend" data-id="' + t.id + '">Suspend</button>' : '<button class="btn ghost sm" data-act="reinstate" data-id="' + t.id + '">Reinstate</button>') + '</td></tr>').join('');
+  return '<section class="wrap page"><div class="page-head"><h1>Admin</h1><p class="sub">Approve tutors, handle reports and watch platform totals.</p></div>' +
+    '<div class="tiles"><div class="card tile"><span>Awaiting verification</span><b class="num">' + pend.length + '</b></div><div class="card tile"><span>Open reports</span><b class="num">' + openRep.length + '</b></div>' +
+    '<div class="card tile"><span>Booking value (demo)</span><b class="num">' + inr(gmv) + '</b></div><div class="card tile hl"><span>Platform revenue (demo)</span><b class="num">' + inr(rev) + '</b></div></div>' +
+    '<div class="h-sec"><h2>Tutors awaiting verification</h2></div><div class="stack">' + (pend.length ? pend.map(t => {
+      const d = t.docs || {};
+      return '<div class="card pend"><div class="pend-top">' + av(t, 44) + '<div style="flex:1;min-width:200px"><h3>' + esc(t.name) + '</h3><div class="meta">' + esc(t.area) + ' · ' + esc(t.subjects.join(', ')) + ' · ' + inr(t.rate) + '/hour</div></div>' + statusChip('pending') + '</div>' +
+        '<dl class="dl"><dt>ID proof</dt><dd class="mono">' + esc(d.id || 'uploaded') + '</dd><dt>Subject proof</dt><dd class="mono">' + esc(d.proof || 'uploaded') + '</dd><dt>Intro video</dt><dd class="mono">' + esc(d.video || 'uploaded') + '</dd><dt>Education</dt><dd>' + esc(t.qual) + '</dd></dl>' +
+        '<div class="btn-row"><button class="btn primary" data-act="approve" data-id="' + t.id + '">Approve and go live</button><button class="btn danger" data-act="reject" data-id="' + t.id + '">Reject</button></div></div>';
+    }).join('') : '<div class="empty"><b>Nothing waiting</b>New tutor sign-ups appear here for review.</div>') + '</div>' +
+    '<div class="h-sec"><h2>Reports from students</h2></div>' + (S.reports.length ? '<div class="tbl-wrap"><table><thead><tr><th>Tutor</th><th>Reason</th><th>Note</th><th>Date</th><th>Status</th><th></th></tr></thead><tbody>' +
+      S.reports.slice().reverse().map(r => '<tr><td>' + esc((tutor(r.tutorId) || {name:'Unknown'}).name) + '</td><td>' + esc(r.reason) + '</td><td>' + esc(r.note || '-') + '</td><td>' + fmtDay(r.date) + '</td><td>' + statusChip(r.status === 'open' ? 'pending' : 'completed').replace('Verification pending', 'Open').replace('Completed', 'Resolved') + '</td><td class="r">' + (r.status === 'open' ? '<button class="btn ghost sm" data-act="resolve" data-id="' + r.id + '">Mark resolved</button>' : '') + '</td></tr>').join('') + '</tbody></table></div>' : '<p class="muted">No reports yet.</p>') +
+    '<div class="h-sec"><h2>All tutors</h2><span class="muted" style="font-size:.86rem">Suspend tutors whose ratings stay low or who break the rules.</span></div><div class="tbl-wrap"><table><thead><tr><th>Tutor</th><th>Subjects</th><th class="r">Rating</th><th class="r">Reviews</th><th>Status</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div></section>';
+}
+
+/* ================= tutor signup ================= */
+function signupHtml() {
+  const cb = (name, arr) => '<div class="checks-grid">' + arr.map(x => '<label class="cbx"><input type="checkbox" name="' + name + '" value="' + esc(x) + '">' + esc(x) + '</label>').join('') + '</div>';
+  const modes = '<div class="checks-grid">' + Object.keys(MODE).map(k => '<label class="cbx"><input type="checkbox" name="su-mode" value="' + k + '">' + MODE[k] + '</label>').join('') + '</div>';
+  const file = (id, label, accept, hint) => '<div class="filebox"><label class="lbl" for="' + id + '">' + label + '</label><input type="file" id="' + id + '" data-file="' + id + '" accept="' + accept + '"><span class="muted" style="font-size:.82rem">' + hint + '</span><span class="fn" id="fn-' + id + '"></span></div>';
+  const step = n => U.signupStep === n ? '' : ' hidden';
+  const names = ['Details', 'Teaching', 'Documents', 'Review'];
+  return '<section class="wrap page"><div class="wiz"><div class="page-head"><h1>Teach on TutorConnect</h1><p class="sub">Earn part-time. New tutors pay zero commission for the first month.</p></div>' +
+    '<div class="wiz-steps" id="wiz-steps">' + names.map((n, i) => '<span class="' + (U.signupStep === i + 1 ? 'on' : (U.signupStep > i + 1 ? 'done' : '')) + '">' + (i + 1) + '. ' + n + '</span>').join('') + '</div>' +
+    '<form class="card pad" id="signup-form" data-form="signup" novalidate>' +
+    '<div class="wpanel" data-step="1"' + step(1) + '><label class="fld"><span>Full name</span><input id="su-name" autocomplete="name" placeholder="As on your ID card"></label>' +
+    '<div class="row2"><label class="fld"><span>Mobile number</span><input id="su-phone" inputmode="numeric" maxlength="10" placeholder="10 digits"></label><label class="fld"><span>Area</span><select id="su-area">' + opts(AREAS, '', 'Choose area') + '</select></label></div>' +
+    '<label class="fld"><span>Short bio</span><textarea id="su-bio" maxlength="280" placeholder="How do you teach? Parents read this first."></textarea></label></div>' +
+    '<div class="wpanel" data-step="2"' + step(2) + '><div><p class="lbl" style="margin-bottom:6px">Subjects you teach</p>' + cb('su-subj', SUBJECTS) + '</div><div><p class="lbl" style="margin-bottom:6px">Classes</p>' + cb('su-level', LEVELS) + '</div><div><p class="lbl" style="margin-bottom:6px">Where you teach</p>' + modes + '</div>' +
+    '<div class="row2"><label class="fld"><span>Fee per hour (₹)</span><input id="su-rate" type="number" min="100" max="2000" step="10" placeholder="e.g. 400"></label><label class="fld"><span>Years of experience</span><input id="su-exp" type="number" min="0" max="40" placeholder="e.g. 2"></label></div>' +
+    '<label class="fld"><span>Highest qualification</span><input id="su-qual" placeholder="e.g. B.Sc. Physics"></label></div>' +
+    '<div class="wpanel" data-step="3"' + step(3) + '><div class="note">Files stay in your browser in this demo. Only the file names are saved.</div>' +
+    file('su-id', 'ID proof', 'image/*,.pdf', 'Photo of a government or college ID card.') + file('su-proof', 'Subject proof', 'image/*,.pdf', 'Marksheet or degree certificate for your subject.') + file('su-video', 'Intro video', 'video/*', 'A 30 to 60 second video about how you teach.') + '</div>' +
+    '<div class="wpanel" data-step="4"' + step(4) + '><div id="su-summary"></div><label class="check"><input type="checkbox" id="su-consent"> I confirm the documents are mine and the details are true.</label></div>' +
+    '<div class="err" id="su-err" role="alert"></div>' +
+    '<div class="mfoot" style="justify-content:space-between;margin-top:14px"><button type="button" class="btn ghost" data-act="sback"' + (U.signupStep === 1 ? ' hidden' : '') + ' id="su-back">Back</button><button type="button" class="btn primary" data-act="snext" id="su-next">' + (U.signupStep === 4 ? 'Submit for verification' : 'Continue') + '</button></div></form></div></section>';
+}
+
+/* ================= business plan ================= */
+function donutSvg() {
+  const items = [['App development', 320000, '44%'], ['Marketing', 130000, '18%'], ['Tutor verification', 90000, '12%'], ['Support team', 90000, '12%'], ['Contingency', 65000, '9%'], ['Legal', 30000, '4%']];
+  const tot = 725000, r = 70, C = 2 * Math.PI * r;
+  let off = 0;
+  const arcs = items.map((it, i) => {
+    const len = it[1] / tot * C;
+    const s = '<circle cx="100" cy="100" r="' + r + '" fill="none" stroke="var(--c' + (i + 1) + ')" stroke-width="30" stroke-dasharray="' + (len - 2).toFixed(2) + ' ' + (C - len + 2).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '" transform="rotate(-90 100 100)"/>';
+    off += len; return s;
+  }).join('');
+  return '<div class="donut-wrap"><svg viewBox="0 0 200 200" class="chart" role="img" aria-label="Startup cost breakdown, total 7,25,000 rupees">' + arcs +
+    '<text class="ctr" x="100" y="102" text-anchor="middle">₹7.25L</text><text class="ctr2" x="100" y="120" text-anchor="middle">STARTUP COST</text></svg>' +
+    '<ul class="legend">' + items.map((it, i) => '<li><span class="sw" style="background:var(--c' + (i + 1) + ')"></span>' + it[0] + '<span class="v">' + inr(it[1]) + ' · ' + it[2] + '</span></li>').join('') + '</ul></div>';
+}
+
+function barSvg() {
+  const data = [['Q1', 40000], ['Q2', 140000], ['Q3', 320000], ['Q4', 560000]];
+  const L = 62, W = 440, B = 250, H = 230, MAX = 600000;
+  const ticks = [0, 200000, 400000, 600000].map(v => {
+    const y = B - v / MAX * H;
+    return '<line class="gl" x1="' + L + '" x2="' + (L + W) + '" y1="' + y + '" y2="' + y + '"/><text x="' + (L - 8) + '" y="' + (y + 4) + '" text-anchor="end">' + (v ? '₹' + (v / 100000) + 'L' : '₹0') + '</text>';
+  }).join('');
+  const bars = data.map((d, i) => {
+    const h = d[1] / MAX * H, x = L + i * (W / 4) + (W / 4 - 64) / 2, y = B - h;
+    return '<rect class="bar" x="' + x + '" y="' + y + '" width="64" height="' + h + '" rx="3"/><text class="val" x="' + (x + 32) + '" y="' + (y - 7) + '" text-anchor="middle">' + inr(d[1]) + '</text><text x="' + (x + 32) + '" y="' + (B + 20) + '" text-anchor="middle">' + d[0] + '</text>';
+  }).join('');
+  return '<svg viewBox="0 0 520 285" class="chart" role="img" aria-label="Projected monthly revenue by quarter in year 1: Q1 40,000; Q2 1,40,000; Q3 3,20,000; Q4 5,60,000 rupees">' + ticks + '<line class="ax" x1="' + L + '" x2="' + (L + W) + '" y1="' + B + '" y2="' + B + '"/>' + bars + '</svg>';
+}
+
+function aboutHtml() {
+  const table = (head, rows) => '<div class="tbl-wrap"><table><thead><tr>' + head.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr>' + r.map((c, i) => '<td>' + (i === 0 ? '<b>' + c + '</b>' : c) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+  const us = '<tr class="us"><td>TutorConnect</td><td>Local, verified, affordable and flexible, all together</td></tr>';
+  return '<section class="wrap page"><div class="page-head"><p class="eyebrow">Digital Business Startup Proposal</p><h1>TutorConnect business plan</h1><p class="sub" style="max-width:68ch">A mobile app that connects verified local tutors with students who need subject help, booked by the session, near you. Figures on this page come from the project report.</p></div>' +
+    '<div class="two" style="margin-bottom:40px"><div class="card pad stack"><h2>The problem</h2><ul class="muted" style="margin:0;padding-left:18px"><li>Parents and students struggle to find reliable, affordable tutors nearby.</li><li>Word-of-mouth search is slow and quality is inconsistent.</li><li>Coaching agencies charge high fees and keep a large share of tutor earnings.</li><li>College students who want to tutor part-time cannot easily reach students.</li></ul></div>' +
+    '<div class="card pad stack"><h2>The solution</h2><p class="muted">Verify the tutor with an ID check, subject proof and intro video. Let the student search by subject, price, rating and distance. Offer a trial session before a full package. Finish with in-app payment, session tracking and a rating after every class.</p></div></div>' +
+    '<div class="sec-head"><h2>Target market</h2></div>' + table(['Segment', 'Who they are', 'What they need'], [['Primary', 'Parents and school students', 'Reliable, affordable, subject-specific tutoring nearby'], ['Secondary', 'College students and exam aspirants', 'Doubt-solving and exam-prep help on specific topics'], ['Supply side', 'College students and educators', 'Flexible, well-paying part-time tutoring work'], ['Opportunity', 'Tier-2 and Tier-3 cities', 'Large demand with almost no organised digital options']]) +
+    '<div class="sec-head" style="margin-top:40px"><h2>Competitor landscape</h2></div><div class="tbl-wrap"><table><thead><tr><th>Competitor type</th><th>Gap TutorConnect fills</th></tr></thead><tbody>' +
+    '<tr><td><b>Large ed-tech platforms</b><div class="muted">BYJU’S, Vedantu</div></td><td>Expensive, mostly pre-recorded or online only, not hyperlocal</td></tr>' +
+    '<tr><td><b>Coaching institutes</b><div class="muted">Local coaching classes</div></td><td>Fixed batch timings, high fees, less personal attention</td></tr>' +
+    '<tr><td><b>Word-of-mouth tutors</b><div class="muted">Informal local referrals</div></td><td>No verification or ratings, hard to discover and compare</td></tr>' + us + '</tbody></table></div>' +
+    '<div class="sec-head" style="margin-top:40px"><h2>Business model</h2><p class="muted">A two-sided marketplace. Commission is earned only when a session takes place, so tutors pay nothing until they earn.</p></div>' +
+    '<div class="rev-cards"><div class="card"><div class="pct">15-20%</div><b>Commission</b><p class="muted">On every session booked through the app. Core revenue.</p></div><div class="card"><div class="pct">Paid</div><b>Featured tutors</b><p class="muted">Placement that gives tutors higher visibility in search.</p></div><div class="card"><div class="pct">5 / 10</div><b>Session packages</b><p class="muted">Bundled sessions sold with a small platform service fee.</p></div><div class="card"><div class="pct">Tie-ups</div><b>Ads and partnerships</b><p class="muted">Stationery and ed-tech brands.</p></div></div>' +
+    '<div class="card pad stack" style="margin-top:20px"><h3>How a ₹500 session splits in this prototype</h3><div class="split" role="img" aria-label="Of 525 rupees paid, 425 goes to the tutor and 100 to TutorConnect"><span style="width:81%;background:var(--primary);color:var(--primary-ink)">Tutor ₹425</span><span style="width:19%;background:var(--accent);color:var(--accent-ink)">Us ₹100</span></div>' +
+    '<p class="muted" style="font-size:.9rem">The student pays ₹500 fee plus a 5% service fee (₹25), ₹525 in total. The tutor keeps ₹500 minus 15% commission (₹75), which is ₹425. TutorConnect keeps ₹100. The 15% and 5% rates are the values used in this demo, within the report’s 15-20% range.</p></div>' +
+    '<div class="two" style="margin-top:40px"><div><div class="sec-head"><h2>Startup cost</h2><p class="muted">Total estimated cost of ₹7,25,000.</p></div><div class="card pad">' + donutSvg() + '</div></div>' +
+    '<div><div class="sec-head"><h2>Year-1 revenue projection</h2><p class="muted">Projected monthly revenue by quarter. Break-even in 12-14 months at about 500 active weekly sessions.</p></div><div class="card pad">' + barSvg() + '</div></div></div>' +
+    '<div class="sec-head" style="margin-top:40px"><h2>Marketing strategy</h2><p class="muted">A marketplace grows only if both sides grow together.</p></div>' +
+    '<div class="two"><div class="card pad stack"><h3>Students and parents</h3><ul class="muted" style="margin:0;padding-left:18px"><li>Discounted first trial session</li><li>Referral discounts for both parties</li><li>Tie-ups with schools and housing societies</li><li>Free demo sessions during exam season</li></ul></div><div class="card pad stack"><h3>Tutors</h3><ul class="muted" style="margin:0;padding-left:18px"><li>Campus drives to recruit college-student tutors</li><li>Simple verification and onboarding</li><li>Zero commission for the first month</li><li>Top-rated tutor spotlights</li></ul></div></div>' +
+    '<div class="sec-head" style="margin-top:40px"><h2>Risks and how we manage them</h2></div>' + table(['Risk', 'How we manage it'], [['Tutor quality inconsistency', 'Trial sessions, ratings after every class, and a removal policy for low scores'], ['Safety concerns, especially with minors', 'ID verification, parent-visible booking details, and a video-call option'], ['No-shows and last-minute cancellations', 'Cancellation policy with fair notice windows and small penalty fees'], ['Big ed-tech players entering hyperlocal', 'Focus on the personal, verified, in-person trust that large platforms lack']]) +
+    '<div class="sec-head" style="margin-top:40px"><h2>Three-year roadmap</h2></div><div class="roadmap">' +
+    '<div class="phase"><span class="when">Months 0-6</span><h3>Launch</h3><p>Pilot in one area or college network and onboard 50-70 verified tutors.</p></div>' +
+    '<div class="phase"><span class="when">Months 6-18</span><h3>City-wide expansion</h3><p>Full city rollout. Introduce group sessions and exam-prep bundles.</p></div>' +
+    '<div class="phase"><span class="when">Months 18-36</span><h3>Multi-city scale</h3><p>Expand to new cities and add non-academic skills such as music, coding and art.</p></div></div>' +
+    '<div class="sec-head" style="margin-top:40px"><h2>Team</h2><p class="muted">Smt. Indira Gandhi College of Engineering, Ghansoli, Sector 8, Navi Mumbai. Guided by Prof. Shruti Gundal.</p></div>' +
+    table(['Member', 'Section'], [['Vedang Tushar Chaudhari', 'Executive Summary and Business Idea'], ['Tushar Chaudhari', 'Market Analysis'], ['Shraddha Damse', 'Business Model and Financials'], ['Maitreya Gaikwad', 'Marketing and Growth Strategy'], ['Mayank', 'Risk Analysis and Conclusion']]) +
+    '<div class="cta-band" style="margin-top:40px"><div><h2>See the idea working</h2><p>Search tutors, book a trial and walk through the student, tutor and admin views.</p></div><button class="btn accent lg" data-act="nav" data-to="find">Try the app ' + ic('arrow') + '</button></div></section>';
+}
+
+/* ================= router ================= */
+function viewHtml() {
+  switch (U.view) {
+    case 'find': return findHtml();
+    case 'profile': return profileHtml();
+    case 'student': return studentHtml();
+    case 'tutor': return tutorHtml();
+    case 'admin': return adminHtml();
+    case 'signup': return signupHtml();
+    case 'about': return aboutHtml();
+    default: return homeHtml();
+  }
+}
+
+function render() {
+  document.body.classList.toggle('has-cta', U.view === 'profile');
+  $('#app').innerHTML = headerHtml() + '<main id="main" tabindex="-1">' + viewHtml() + '</main>' + footerHtml();
+}
+
+function go(view, extra) {
+  closeModal();
+  U.view = view;
+  if (extra) Object.assign(U, extra);
+  render();
+  try { window.scrollTo(0, 0); } catch (e) {}
+  try { const m = $('#main'); if (m) m.focus({preventScroll:true}); } catch (e) {}
+}
+
+function updateResults() {
+  const r = $('#results'); if (r) r.innerHTML = resultsHtml();
+  const c = $('#count'); if (c) c.textContent = countText();
+}
+
+/* ================= toast + modal ================= */
+const AREA_DIST = {Ghansoli:1, Koparkhairane:3, Airoli:6, Vashi:11, Thane:14, Nerul:16, Belapur:20, Kharghar:28};
+
+function toast(msg, kind) {
+  const root = $('#toasts'); if (!root) return;
+  const d = document.createElement('div');
+  d.className = 'toast' + (kind === 'bad' ? ' bad' : '');
+  d.textContent = msg;
+  root.appendChild(d);
+  setTimeout(() => d.remove(), 3400);
+}
+
+function openModal(m) {
+  U.modal = m; renderModal();
+  document.body.style.overflow = 'hidden';
+  const md = $('.modal'); if (md) { md.setAttribute('tabindex', '-1'); try { md.focus({preventScroll:true}); } catch (e) {} }
+}
+function closeModal() {
+  U.modal = null;
+  const r = $('#modal-root'); if (r) r.innerHTML = '';
+  document.body.style.overflow = '';
+}
+function syncModal() {
+  const m = U.modal; if (!m) return;
+  $$('[data-m]', $('#modal-root')).forEach(el => { m[el.dataset.m] = el.type === 'checkbox' ? el.checked : el.value; });
+}
+
+function slotPicker(t, m, skipId) {
+  return openSlots(t, skipId).map(d => '<div class="day"><b>' + d.label + '</b><div class="slots">' + (d.times.length ?
+    d.times.map(tm => {
+      const on = m.date === d.date && m.time === tm;
+      return '<button type="button" class="slot' + (on ? ' on' : '') + '" data-act="bslot" data-date="' + d.date + '" data-time="' + tm + '" aria-pressed="' + on + '">' + fmtTime(tm) + '</button>';
+    }).join('') : '<span class="none">No open slots</span>') + '</div></div>').join('');
+}
+
+function bookQuote(m) {
+  const t = tutor(m.tid), trial = m.opt === 'trial';
+  return quote(t, trial ? 'trial' : 'full', trial ? 1 : +m.opt, m.couponOff || 0);
+}
+
+function bookHtml(m) {
+  const t = tutor(m.tid);
+  const q = bookQuote(m);
+  const err = '<div class="err" role="alert">' + esc(m.err || '') + '</div>';
+  const bar = '<div class="stepper" aria-hidden="true">' + [1, 2, 3].map(i => '<span class="' + (m.step >= i ? 'on' : '') + '"></span>').join('') + '</div>' +
+    '<div class="stepper-l"><span>Session</span><span>Time</span><span>Pay</span></div>';
+  const who = '<div style="display:flex;gap:12px;align-items:center">' + av(t, 44) + '<div><b>' + esc(t.name) + '</b><div class="meta">' + esc(t.subjects.join(', ')) + ' · ' + inr(t.rate) + '/hour</div></div></div>';
+
+  if (m.step === 1) {
+    const rows = [['trial', 'Trial session', '30 minutes to test the fit', quote(t, 'trial', 1, 0).fee], ['1', 'Single session', '1 hour', quote(t, 'full', 1, 0).fee], ['5', '5-session package', 'Save 5%', quote(t, 'full', 5, 0).fee], ['10', '10-session package', 'Save 10%', quote(t, 'full', 10, 0).fee]];
+    return bar + who + '<div class="opts" role="radiogroup" aria-label="Session type">' + rows.map(r =>
+      '<button type="button" class="opt' + (m.opt === r[0] ? ' on' : '') + '" role="radio" aria-checked="' + (m.opt === r[0]) + '" data-act="bopt" data-v="' + r[0] + '"><span><b>' + r[1] + '</b><small>' + r[2] + '</small></span><span class="amt">' + inr(r[3]) + '</span></button>').join('') + '</div>' +
+      '<div class="mfoot"><button type="button" class="btn ghost" data-act="close">Cancel</button><button type="button" class="btn primary" data-act="bnext">Continue</button></div>';
+  }
+  if (m.step === 2) {
+    return bar + who + '<div><p class="lbl" style="margin-bottom:6px">Pick a date and time</p><div class="week">' + slotPicker(t, m) + '</div></div>' +
+      '<div><p class="lbl" style="margin-bottom:6px">Where</p><div class="chips">' + t.modes.map(k => '<button type="button" class="chip' + (m.mode === k ? ' on' : '') + '" style="border:0;padding:6px 12px" data-act="bmode" data-v="' + k + '" aria-pressed="' + (m.mode === k) + '">' + (k === 'v' ? ic('video') : (k === 'h' ? ic('home') : ic('pin'))) + MODE[k] + '</button>').join('') + '</div></div>' +
+      '<label class="check"><input type="checkbox" id="m-parent" data-m="parent"' + (m.parent ? ' checked' : '') + '> Send the booking details to a parent or guardian by message</label>' + err +
+      '<div class="mfoot"><button type="button" class="btn ghost" data-act="bback">Back</button><button type="button" class="btn primary" data-act="bnext">Continue to payment</button></div>';
+  }
+  if (m.step === 3) {
+    const tbl = '<table class="sumtbl"><tbody><tr><td>' + (m.opt === 'trial' ? 'Trial session (30 min)' : q.n + ' × session (1 hour)') + '</td><td>' + inr(q.gross) + '</td></tr>' +
+      (q.discount ? '<tr><td>Package discount</td><td>−' + inr(q.discount) + '</td></tr>' : '') +
+      '<tr><td>Platform service fee (5%)</td><td>' + inr(q.service) + '</td></tr>' +
+      (q.coupon ? '<tr><td>Referral code</td><td>−' + inr(q.coupon) + '</td></tr>' : '') +
+      '<tr class="tot"><td>Total</td><td>' + inr(q.total) + '</td></tr></tbody></table>';
+    const fields = {
+      upi:'<label class="fld"><span>UPI ID</span><input id="m-upi" data-m="upi" value="' + esc(m.upi) + '" autocomplete="off"></label>',
+      card:'<div class="row2"><label class="fld" style="grid-column:1/-1"><span>Test card number</span><input id="m-card" data-m="card" value="' + esc(m.card) + '" inputmode="numeric" autocomplete="off"></label><label class="fld"><span>Expiry (MM/YY)</span><input id="m-exp" data-m="exp" value="' + esc(m.exp) + '" autocomplete="off"></label><label class="fld"><span>CVV</span><input id="m-cvv" data-m="cvv" value="' + esc(m.cvv) + '" inputmode="numeric" autocomplete="off"></label></div><p class="muted" style="font-size:.82rem">Test values are filled in. Never type a real card number into this demo.</p>',
+      wallet:'<div class="note">TutorConnect Wallet balance: <b>' + inr(S.me.wallet) + '</b> (demo money).</div>'
+    }[m.method];
+    return bar + '<div class="row2"><label class="fld"><span>Student or parent name</span><input id="m-name" data-m="name" value="' + esc(m.name) + '" autocomplete="off"></label><label class="fld"><span>Mobile number</span><input id="m-phone" data-m="phone" value="' + esc(m.phone) + '" inputmode="numeric" maxlength="10" autocomplete="off"></label></div>' +
+      tbl + '<div style="display:flex;gap:8px;align-items:flex-end"><label class="fld" style="flex:1"><span>Referral code</span><input id="m-coupon" data-m="coupon" value="' + esc(m.coupon) + '" placeholder="e.g. TC-FIRST50" autocomplete="off"></label><button type="button" class="btn ghost" data-act="bcoupon">Apply</button></div>' +
+      (m.couponMsg ? '<div class="okmsg">' + esc(m.couponMsg) + '</div>' : '') +
+      '<div><p class="lbl" style="margin-bottom:6px">Pay with</p><div class="pay-tabs" role="group" aria-label="Payment method">' + [['upi', 'UPI'], ['card', 'Card'], ['wallet', 'Wallet']].map(x => '<button type="button" class="' + (m.method === x[0] ? 'on' : '') + '" data-act="bmethod" data-v="' + x[0] + '" aria-pressed="' + (m.method === x[0]) + '">' + x[1] + '</button>').join('') + '</div></div>' + fields +
+      '<div class="note">Demo payment. No money moves and nothing is charged.</div>' + err +
+      '<div class="mfoot"><button type="button" class="btn ghost" data-act="bback"' + (m.paying ? ' disabled' : '') + '>Back</button><button type="button" class="btn primary" data-act="bpay"' + (m.paying ? ' disabled' : '') + '>' + (m.paying ? 'Processing payment...' : 'Pay ' + inr(q.total)) + '</button></div>';
+  }
+  const b = S.bookings.find(x => x.id === m.bid);
+  return '<div class="stack" style="align-items:center;text-align:center"><span class="bigok">' + ic('check') + '</span><h3 style="font-size:1.4rem">Payment received</h3><p class="muted">Your booking request is with ' + esc(t.name) + '. You will see it as Confirmed once the tutor accepts.</p>' +
+    '<span class="bid">' + esc(m.bid) + '</span></div>' +
+    '<table class="sumtbl"><tbody><tr><td>When</td><td>' + fmtDay(b.date) + ', ' + fmtTime(b.time) + '</td></tr><tr><td>Where</td><td>' + esc(MODE[b.mode]) + '</td></tr><tr><td>Paid</td><td>' + inr(b.total) + '</td></tr>' +
+    (b.n > 1 ? '<tr><td>Package</td><td>' + (b.n - 1) + ' more sessions to schedule with your tutor</td></tr>' : '') +
+    (b.parent ? '<tr><td>Parent</td><td>Booking details sent</td></tr>' : '') + '</tbody></table>' +
+    '<div class="mfoot"><button type="button" class="btn ghost" data-act="close">Close</button><button type="button" class="btn primary" data-act="mysessions">Go to my sessions</button></div>';
+}
+
+function renderModal() {
+  const m = U.modal, root = $('#modal-root'); if (!root) return;
+  if (!m) { root.innerHTML = ''; return; }
+  const prev = $('.modal-body', root), st = prev ? prev.scrollTop : 0;
+  let title = '', inner = '';
+  if (m.type === 'book') { title = 'Book ' + tutor(m.tid).name; inner = bookHtml(m); }
+  else if (m.type === 'resched') {
+    const b = S.bookings.find(x => x.id === m.bid), t = tutor(b.tutorId);
+    title = 'Reschedule session';
+    inner = '<p class="muted">Currently ' + fmtDay(b.date) + ', ' + fmtTime(b.time) + ' with ' + esc(t.name) + '. Pick a new time.</p><div class="week">' + slotPicker(t, m, b.id) + '</div><div class="err" role="alert">' + esc(m.err || '') + '</div>' +
+      '<div class="mfoot"><button type="button" class="btn ghost" data-act="close">Keep current time</button><button type="button" class="btn primary" data-act="rgo">Confirm new time</button></div>';
+  } else if (m.type === 'cancel') {
+    const b = S.bookings.find(x => x.id === m.bid), c = cancelCalc(b);
+    title = 'Cancel session';
+    inner = '<p>' + fmtDay(b.date) + ', ' + fmtTime(b.time) + ' with ' + esc(tutor(b.tutorId).name) + '</p>' +
+      (c.free ? '<div class="note ok">Free cancellation. You get back the full ' + inr(b.total) + '.</div>' :
+        '<div class="note warn">This is under 12 hours before the class, so a 20% fee of <b>' + inr(c.penalty) + '</b> applies. You get back <b>' + inr(c.refund) + '</b>.</div>') +
+      '<div class="mfoot"><button type="button" class="btn ghost" data-act="close">Keep session</button><button type="button" class="btn danger" data-act="cgo">Cancel session</button></div>';
+  } else if (m.type === 'rate') {
+    const b = S.bookings.find(x => x.id === m.bid), t = tutor(b.tutorId);
+    title = 'Rate your session';
+    inner = '<div style="display:flex;gap:12px;align-items:center">' + av(t, 44) + '<div><b>' + esc(t.name) + '</b><div class="meta">' + fmtDay(b.date) + '</div></div></div>' +
+      '<div class="star-pick" role="radiogroup" aria-label="Rating">' + [1, 2, 3, 4, 5].map(i => '<button type="button" class="' + (m.stars >= i ? 'on' : '') + '" data-act="rstar" data-v="' + i + '" role="radio" aria-checked="' + (m.stars === i) + '" aria-label="' + i + ' star' + (i > 1 ? 's' : '') + '">' + ic('star') + '</button>').join('') + '</div>' +
+      '<label class="fld"><span>Your review (optional)</span><textarea id="m-text" data-m="text" placeholder="What went well? What could be better?">' + esc(m.text || '') + '</textarea></label><div class="err" role="alert">' + esc(m.err || '') + '</div>' +
+      '<div class="mfoot"><button type="button" class="btn ghost" data-act="close">Not now</button><button type="button" class="btn primary" data-act="rgo2">Submit review</button></div>';
+  } else if (m.type === 'report') {
+    const t = tutor(m.tid);
+    title = 'Report ' + t.name;
+    inner = '<p class="muted">Reports go to the TutorConnect admin team. Your name is not shown to the tutor.</p>' +
+      '<label class="fld"><span>Reason</span><select id="m-reason" data-m="reason">' + opts(['Unsafe or inappropriate behaviour', 'Fake or misleading profile', 'Asked for payment outside the app', 'Late or no-show', 'Other'], m.reason, 'Choose a reason') + '</select></label>' +
+      '<label class="fld"><span>What happened?</span><textarea id="m-note" data-m="note">' + esc(m.note || '') + '</textarea></label><div class="err" role="alert">' + esc(m.err || '') + '</div>' +
+      '<div class="mfoot"><button type="button" class="btn ghost" data-act="close">Cancel</button><button type="button" class="btn danger" data-act="repgo">Send report</button></div>';
+  }
+  root.innerHTML = '<div class="overlay" data-act="overlay"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="modal-head"><h2 id="mtitle">' + esc(title) + '</h2><button class="icon-btn" data-act="close" aria-label="Close">' + ic('x') + '</button></div><div class="modal-body">' + inner + '</div></div></div>';
+  const nb = $('.modal-body', root); if (nb) nb.scrollTop = st;
+}
+
+function openBook(tid, opt, date, time) {
+  const t = tutor(tid); if (!t) return;
+  openModal({type:'book', tid:tid, opt:opt || 'trial', date:date || '', time:time || '', mode:t.modes[0], parent:true, step:1,
+    name:S.me.name, phone:S.me.phone, method:'upi', upi:'demo@upi', card:'4242 4242 4242 4242', exp:'12/30', cvv:'123',
+    coupon:'', couponOff:0, couponMsg:'', err:'', paying:false});
+}
+
+function validatePay(m) {
+  if (m.name.trim().length < 2) return 'Enter the student or parent name.';
+  if (!/^\d{10}$/.test(m.phone.trim())) return 'Enter a 10-digit mobile number.';
+  if (m.method === 'upi' && !/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(m.upi.trim())) return 'Enter a UPI ID like name@bank.';
+  if (m.method === 'card') {
+    if (!/^\d{16}$/.test(m.card.replace(/\s/g, ''))) return 'The card number needs 16 digits.';
+    if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(m.exp.trim())) return 'Expiry should look like 08/29.';
+    if (!/^\d{3,4}$/.test(m.cvv.trim())) return 'CVV needs 3 or 4 digits.';
+  }
+  if (m.method === 'wallet' && S.me.wallet < bookQuote(m).total) return 'Wallet balance is too low. Choose UPI or card.';
+  return '';
+}
+
+function finishPay(m) {
+  if (U.modal !== m) return;
+  const t = tutor(m.tid), q = bookQuote(m);
+  const b = {id:'TC-' + (100000 + Math.floor(Math.random() * 900000)), tutorId:t.id, studentId:'me', student:m.name.trim(), phone:m.phone.trim(),
+    opt:m.opt, n:q.n, fee:q.fee, service:q.service, coupon:q.coupon, total:q.total, date:m.date, time:m.time, mode:m.mode,
+    status:'requested', method:m.method, parent:!!m.parent, rated:false, created:ymd(new Date())};
+  S.bookings.push(b);
+  if (m.method === 'wallet') S.me.wallet -= q.total;
+  save();
+  m.bid = b.id; m.paying = false; m.step = 4;
+  renderModal();
+}
+
+/* ================= tutor signup helpers ================= */
+const suErr = msg => { const e = $('#su-err'); if (e) e.textContent = msg || ''; };
+const checkedVals = name => $$('input[name="' + name + '"]:checked').map(x => x.value);
+
+function validateStep(n) {
+  if (n === 1) {
+    if ($('#su-name').value.trim().length < 2) return 'Enter your full name.';
+    if (!/^\d{10}$/.test($('#su-phone').value.trim())) return 'Enter a 10-digit mobile number.';
+    if (!$('#su-area').value) return 'Choose your area.';
+    if ($('#su-bio').value.trim().length < 20) return 'Write a short bio of at least 20 characters.';
+  }
+  if (n === 2) {
+    if (!checkedVals('su-subj').length) return 'Pick at least one subject.';
+    if (!checkedVals('su-level').length) return 'Pick at least one class.';
+    if (!checkedVals('su-mode').length) return 'Choose where you teach.';
+    const r = +$('#su-rate').value;
+    if (!(r >= 100 && r <= 2000)) return 'Set a fee between ₹100 and ₹2,000 per hour.';
+    if ($('#su-exp').value === '' || +$('#su-exp').value < 0) return 'Enter your years of experience. Zero is fine.';
+    if ($('#su-qual').value.trim().length < 3) return 'Enter your highest qualification.';
+  }
+  if (n === 3) {
+    if (!$('#su-id').files.length) return 'Upload your ID proof.';
+    if (!$('#su-proof').files.length) return 'Upload your subject proof.';
+    if (!$('#su-video').files.length) return 'Upload your intro video.';
+  }
+  if (n === 4 && !$('#su-consent').checked) return 'Please confirm the declaration to submit.';
+  return '';
+}
+
+function showStep(n) {
+  U.signupStep = n;
+  $$('.wpanel').forEach(p => { p.hidden = (+p.dataset.step !== n); });
+  $$('#wiz-steps span').forEach((s, i) => { s.className = n === i + 1 ? 'on' : (n > i + 1 ? 'done' : ''); });
+  $('#su-back').hidden = n === 1;
+  $('#su-next').textContent = n === 4 ? 'Submit for verification' : 'Continue';
+  if (n === 4) {
+    $('#su-summary').innerHTML = '<dl class="dl"><dt>Name</dt><dd>' + esc($('#su-name').value.trim()) + '</dd><dt>Area</dt><dd>' + esc($('#su-area').value) + '</dd><dt>Subjects</dt><dd>' + esc(checkedVals('su-subj').join(', ')) +
+      '</dd><dt>Fee</dt><dd>' + inr(+$('#su-rate').value) + ' per hour</dd><dt>ID proof</dt><dd class="mono">' + esc($('#su-id').files[0].name) + '</dd><dt>Subject proof</dt><dd class="mono">' + esc($('#su-proof').files[0].name) +
+      '</dd><dt>Intro video</dt><dd class="mono">' + esc($('#su-video').files[0].name) + '</dd></dl>';
+  }
+  suErr('');
+}
+
+function submitSignup() {
+  const area = $('#su-area').value;
+  const id = 'p' + (100 + Math.floor(Math.random() * 800));
+  const t = {
+    id:id, name:$('#su-name').value.trim(), area:area, dist:AREA_DIST[area] || 5, subjects:checkedVals('su-subj'), levels:checkedVals('su-level'),
+    rate:Math.round(+$('#su-rate').value), rating:0, count:0, modes:checkedVals('su-mode'), exp:+$('#su-exp').value, qual:$('#su-qual').value.trim(),
+    tag:$('#su-bio').value.trim(), days:[1, 2, 3, 4, 5, 6], times:['16:00', '17:00', '18:00', '19:00'], featured:false, status:'pending',
+    joined:ymd(new Date()), hue:Math.floor(Math.random() * 360),
+    docs:{id:$('#su-id').files[0].name, proof:$('#su-proof').files[0].name, video:$('#su-video').files[0].name}
+  };
+  S.tutors.push(t);
+  S.me.tutorId = id; S.role = 'tutor';
+  save();
+  U.signupStep = 1;
+  go('tutor');
+  toast('Submitted. An admin will review your documents.');
+}
+
+/* ================= actions ================= */
+const A = {
+  nav(el) { go(el.dataset.to); },
+  role(el) { S.role = el.dataset.role; save(); go(S.role); },
+  mysessions() { S.role = 'student'; save(); go('student'); },
+  profile(el) { go('profile', {profileId:el.dataset.id}); },
+  book(el) { openBook(el.dataset.id, el.dataset.opt, el.dataset.date, el.dataset.time); },
+  save(el) {
+    const id = el.dataset.id, i = S.me.saved.indexOf(id);
+    if (i >= 0) { S.me.saved.splice(i, 1); toast('Removed from saved tutors'); } else { S.me.saved.push(id); toast('Saved to your list'); }
+    save(); render();
+  },
+  lmode(el) { U.listMode = el.dataset.v; render(); },
+  mappin(el) { U.mapSel = el.dataset.id; updateResults(); },
+  resetf() { U.filters = defaultFilters(); U.mapSel = null; render(); },
+  play() { toast('The intro video is a placeholder in this demo.'); },
+  close() { closeModal(); },
+  reset() {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    S = seed(); U.filters = defaultFilters(); U.mapSel = null; U.signupStep = 1;
+    go('home'); toast('Demo data reset');
+  },
+  copy(el) {
+    const txt = el.dataset.text;
+    const fb = () => {
+      try { const r = document.createRange(); r.selectNodeContents($('#refcode')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast('Code selected. Press Ctrl+C to copy.'); }
+      catch (e) { toast('Select the code and copy it.'); }
+    };
+    try { navigator.clipboard.writeText(txt).then(() => toast('Copied ' + txt), fb); } catch (e) { fb(); }
+  },
+
+  /* booking flow */
+  bopt(el) { syncModal(); U.modal.opt = el.dataset.v; U.modal.couponOff = 0; U.modal.couponMsg = ''; renderModal(); },
+  bslot(el) { syncModal(); U.modal.date = el.dataset.date; U.modal.time = el.dataset.time; U.modal.err = ''; renderModal(); },
+  bmode(el) { syncModal(); U.modal.mode = el.dataset.v; renderModal(); },
+  bmethod(el) { syncModal(); U.modal.method = el.dataset.v; U.modal.err = ''; renderModal(); },
+  bback() { syncModal(); U.modal.step--; U.modal.err = ''; renderModal(); },
+  bnext() {
+    syncModal(); const m = U.modal;
+    if (m.step === 2 && (!m.date || !m.time)) { m.err = 'Pick a date and time to continue.'; renderModal(); return; }
+    m.step++; m.err = ''; renderModal();
+  },
+  bcoupon() {
+    syncModal(); const m = U.modal, code = (m.coupon || '').trim().toUpperCase();
+    if (code === S.me.code) { m.couponOff = 0; m.couponMsg = ''; m.err = 'You cannot use your own referral code.'; }
+    else if (CODES[code]) { m.couponOff = CODES[code]; m.couponMsg = 'Code applied. ' + inr(CODES[code]) + ' off.'; m.err = ''; }
+    else { m.couponOff = 0; m.couponMsg = ''; m.err = 'That code is not valid. Try TC-FIRST50.'; }
+    renderModal();
+  },
+  bpay() {
+    syncModal(); const m = U.modal;
+    const e = validatePay(m);
+    if (e) { m.err = e; renderModal(); return; }
+    m.err = ''; m.paying = true; renderModal();
+    setTimeout(() => finishPay(m), 1100);
+  },
+
+  /* student session actions */
+  cancel(el) { openModal({type:'cancel', bid:el.dataset.id}); },
+  cgo() {
+    const b = S.bookings.find(x => x.id === U.modal.bid), c = cancelCalc(b);
+    b.status = 'cancelled'; b.refund = c.refund; b.penalty = c.penalty;
+    if (b.method === 'wallet') S.me.wallet += c.refund;
+    save(); closeModal(); render(); toast(c.free ? 'Session cancelled. Full refund issued.' : 'Session cancelled. Refund of ' + inr(c.refund) + ' issued.');
+  },
+  resched(el) {
+    const b = S.bookings.find(x => x.id === el.dataset.id);
+    if ((slotDt(b.date, b.time) - new Date()) / 36e5 < 12) { toast('Rescheduling needs 12 hours notice. You can cancel instead.', 'bad'); return; }
+    openModal({type:'resched', bid:b.id, date:'', time:'', err:''});
+  },
+  rgo() {
+    const m = U.modal;
+    if (!m.date || !m.time) { m.err = 'Pick a new date and time.'; renderModal(); return; }
+    const b = S.bookings.find(x => x.id === m.bid);
+    b.date = m.date; b.time = m.time; b.status = 'requested';
+    save(); closeModal(); render(); toast('Rescheduled. Your tutor needs to accept the new time.');
+  },
+  complete(el) {
+    const b = S.bookings.find(x => x.id === el.dataset.id);
+    b.status = 'completed'; save(); render(); toast('Marked as completed (demo).');
+  },
+  rate(el) { openModal({type:'rate', bid:el.dataset.id, stars:0, text:'', err:''}); },
+  rstar(el) { syncModal(); U.modal.stars = +el.dataset.v; U.modal.err = ''; renderModal(); },
+  rgo2() {
+    syncModal(); const m = U.modal;
+    if (!m.stars) { m.err = 'Choose a star rating first.'; renderModal(); return; }
+    const b = S.bookings.find(x => x.id === m.bid);
+    addReview(b, m.stars, (m.text || '').trim());
+    save(); closeModal(); render(); toast('Thanks. Your review is live and the tutor’s average is updated.');
+  },
+  report(el) { openModal({type:'report', tid:el.dataset.id, reason:'', note:'', err:''}); },
+  repgo() {
+    syncModal(); const m = U.modal;
+    if (!m.reason) { m.err = 'Choose a reason.'; renderModal(); return; }
+    S.reports.push({id:'rp' + uid(), tutorId:m.tid, reason:m.reason, note:(m.note || '').trim(), date:ymd(new Date()), status:'open'});
+    save(); closeModal(); toast('Report sent to the admin team.');
+  },
+
+  /* tutor actions */
+  accept(el) { const b = S.bookings.find(x => x.id === el.dataset.id); b.status = 'confirmed'; save(); render(); toast('Booking accepted. The student has been told.'); },
+  decline(el) {
+    const b = S.bookings.find(x => x.id === el.dataset.id);
+    b.status = 'declined'; b.refund = b.total; b.penalty = 0;
+    if (b.method === 'wallet' && b.studentId === 'me') S.me.wallet += b.total;
+    save(); render(); toast('Booking declined. The student is refunded in full.');
+  },
+  feature() { const t = tutor(S.me.tutorId); t.featured = true; save(); render(); toast('Your profile is featured for 7 days (simulated).'); },
+
+  /* admin actions */
+  approve(el) { const t = tutor(el.dataset.id); t.status = 'verified'; t.joined = ymd(new Date()); save(); render(); toast(t.name + ' is verified and now appears in search.'); },
+  reject(el) { const t = tutor(el.dataset.id); t.status = 'rejected'; save(); render(); toast(t.name + ' was rejected.'); },
+  suspend(el) { const t = tutor(el.dataset.id); t.status = 'suspended'; save(); render(); toast(t.name + ' is suspended and hidden from search.'); },
+  reinstate(el) { const t = tutor(el.dataset.id); t.status = 'verified'; save(); render(); toast(t.name + ' is back in search.'); },
+  resolve(el) { const r = S.reports.find(x => x.id === el.dataset.id); r.status = 'resolved'; save(); render(); toast('Report marked as resolved.'); },
+
+  /* signup wizard */
+  sback() { showStep(Math.max(1, U.signupStep - 1)); },
+  snext() {
+    const n = U.signupStep, e = validateStep(n);
+    if (e) { suErr(e); return; }
+    if (n < 4) { showStep(n + 1); try { $('#signup-form').scrollIntoView({block:'start'}); } catch (x) {} } else submitSignup();
+  }
+};
+
+/* ================= events ================= */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const act = el.dataset.act;
+  if (act === 'overlay') { if (e.target === el) closeModal(); return; }
+  if (A[act]) A[act](el, e);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && U.modal) { closeModal(); return; }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('g[data-act]')) {
+    e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', {bubbles:true}));
+  }
+});
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target.dataset.form;
+  if (f === 'hsearch') { U.filters = Object.assign(defaultFilters(), {subject:$('#hs-subject').value, area:$('#hs-area').value}); U.mapSel = null; go('find'); }
+  if (f === 'signup') A.snext();
+});
+document.addEventListener('input', e => {
+  const el = e.target, k = el.dataset && el.dataset.filter; if (!k) return;
+  const v = (el.type === 'range' || k === 'minRating') ? +el.value : el.value;
+  U.filters[k] = v;
+  const o = $('#o-' + k); if (o) o.textContent = k === 'maxPrice' ? inr(v) : v + ' km';
+  updateResults();
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset && el.dataset.file) { const n = $('#fn-' + el.dataset.file); if (n) n.textContent = el.files && el.files[0] ? el.files[0].name : ''; }
+});
+
+render();
+})();
+
+</script>
